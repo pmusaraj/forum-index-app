@@ -85,6 +85,46 @@ final class TopicDocumentCacheTests: XCTestCase {
         XCTAssertEqual(reader.nextPageURL, URL(string: "https://example.com/t/topic/1?page=2"))
     }
 
+    func testCacheHitIsNotBlockedByAnotherInFlightFetchOrParse() async throws {
+        let cache = TopicDocumentCache()
+        let secondURL = url.appendingPathComponent("cached")
+        _ = try await cache.load(url: secondURL) { _ in "Cached body" }
+
+        let gate = AsyncGate()
+        let blockedFetch = Task {
+            try await cache.load(url: url) { _ in
+                await gate.wait()
+                return "Slow body"
+            }
+        }
+        try await Task.sleep(for: .milliseconds(20))
+
+        let hit = try await cache.load(url: secondURL) { _ in
+            XCTFail("Expected memory cache hit without fetching")
+            return ""
+        }
+        XCTAssertEqual(hit.posts.first?.markdown, "Cached body")
+        await gate.open()
+        let slow = try await blockedFetch.value
+        XCTAssertEqual(slow.posts.first?.markdown, "Slow body")
+    }
+
+    private actor AsyncGate {
+        private var isOpen = false
+        private var waiters: [CheckedContinuation<Void, Never>] = []
+
+        func wait() async {
+            guard !isOpen else { return }
+            await withCheckedContinuation { waiters.append($0) }
+        }
+
+        func open() {
+            isOpen = true
+            waiters.forEach { $0.resume() }
+            waiters.removeAll()
+        }
+    }
+
     private actor Source {
         var count = 0
         func fetch(_ url: URL) async throws -> String {

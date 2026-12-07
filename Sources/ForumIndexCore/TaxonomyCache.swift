@@ -12,15 +12,24 @@ public actor LaunchTaxonomyCache {
     }
 
     private let apiClient: any APIClientProtocol
+    private let storageURL: URL?
+    private let cacheMaxAge: TimeInterval
     private let onCoalescedLoad: (@Sendable () async -> Void)?
     private let onRequestCompletion: (@Sendable (UInt64) async -> Void)?
     private var cachedTaxonomy: NavigationEnvelope?
+    public private(set) var servedDiskCache = false
     private var inFlight: InFlightRequest?
     private var waiters: [UUID: Waiter] = [:]
     private var nextGeneration: UInt64 = 0
 
-    public init(apiClient: any APIClientProtocol) {
+    public init(
+        apiClient: any APIClientProtocol,
+        storageURL: URL? = nil,
+        cacheMaxAge: TimeInterval = 7 * 24 * 60 * 60
+    ) {
         self.apiClient = apiClient
+        self.storageURL = storageURL
+        self.cacheMaxAge = cacheMaxAge
         onCoalescedLoad = nil
         onRequestCompletion = nil
     }
@@ -31,6 +40,8 @@ public actor LaunchTaxonomyCache {
         onRequestCompletion: (@Sendable (UInt64) async -> Void)? = nil
     ) {
         self.apiClient = apiClient
+        storageURL = nil
+        cacheMaxAge = 7 * 24 * 60 * 60
         self.onCoalescedLoad = onCoalescedLoad
         self.onRequestCompletion = onRequestCompletion
     }
@@ -38,6 +49,11 @@ public actor LaunchTaxonomyCache {
     public func load() async throws -> NavigationEnvelope {
         try Task.checkCancellation()
         if let cachedTaxonomy { return cachedTaxonomy }
+        if let disk = loadFromDisk() {
+            cachedTaxonomy = disk
+            servedDiskCache = true
+            return disk
+        }
         return try await fetchCoalescing()
     }
 
@@ -48,6 +64,10 @@ public actor LaunchTaxonomyCache {
 
     public func clear() {
         cachedTaxonomy = nil
+        servedDiskCache = false
+        if let storageURL {
+            try? FileManager.default.removeItem(at: storageURL)
+        }
         guard let request = inFlight else { return }
 
         inFlight = nil
@@ -110,11 +130,33 @@ public actor LaunchTaxonomyCache {
         if inFlight?.generation == generation {
             if case let .success(taxonomy) = result {
                 cachedTaxonomy = taxonomy
+                servedDiskCache = false
+                saveToDisk(taxonomy)
             }
             inFlight = nil
         }
         resumeWaiters(for: generation, with: result)
         await onRequestCompletion?(generation)
+    }
+
+    private func loadFromDisk() -> NavigationEnvelope? {
+        guard let storageURL,
+              let attributes = try? FileManager.default.attributesOfItem(atPath: storageURL.path),
+              let modifiedAt = attributes[.modificationDate] as? Date,
+              Date.now.timeIntervalSince(modifiedAt) < cacheMaxAge,
+              let data = try? Data(contentsOf: storageURL),
+              let envelope = try? JSONDecoder().decode(NavigationEnvelope.self, from: data) else {
+            return nil
+        }
+        return envelope
+    }
+
+    private func saveToDisk(_ envelope: NavigationEnvelope) {
+        guard let storageURL else { return }
+        let directory = storageURL.deletingLastPathComponent()
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        guard let data = try? JSONEncoder().encode(envelope) else { return }
+        try? data.write(to: storageURL, options: .atomic)
     }
 
     private func resumeWaiters(
@@ -149,28 +191,32 @@ public enum TaxonomyFilter {
 }
 
 public enum ExcerptNormalizer {
+    private static let blockTagRegex = try! NSRegularExpression(pattern: #"(?i)</?(?:p|div|br|li|ul|ol|h[1-6]|blockquote)[^>]*>"#)
+    private static let htmlTagRegex = try! NSRegularExpression(pattern: #"<[^>]*>"#)
+    private static let whitespaceRegex = try! NSRegularExpression(pattern: #"\s+"#)
+    private static let entityRegex = try! NSRegularExpression(pattern: #"&(?:#([0-9]+)|#[xX]([0-9A-Fa-f]+)|([A-Za-z]+));"#)
+    private static let namedEntities: [String: String] = [
+        "amp": "&", "lt": "<", "gt": ">", "quot": "\"", "apos": "'", "nbsp": " "
+    ]
+
     public static func plainText(_ html: String?) -> String? {
         guard var text = html, !text.isEmpty else { return nil }
 
-        text = text.replacingOccurrences(
-            of: #"(?i)</?(?:p|div|br|li|ul|ol|h[1-6]|blockquote)[^>]*>"#,
-            with: " ",
-            options: .regularExpression
-        )
-        text = text.replacingOccurrences(of: #"<[^>]*>"#, with: "", options: .regularExpression)
+        text = replace(blockTagRegex, in: text, with: " ")
+        text = replace(htmlTagRegex, in: text, with: "")
         text = decodeEntities(in: text)
-        text = text.replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
+        text = replace(whitespaceRegex, in: text, with: " ")
             .trimmingCharacters(in: .whitespacesAndNewlines)
         return text.isEmpty ? nil : text
     }
 
+    private static func replace(_ regex: NSRegularExpression, in string: String, with template: String) -> String {
+        regex.stringByReplacingMatches(in: string, range: NSRange(string.startIndex..., in: string), withTemplate: template)
+    }
+
     private static func decodeEntities(in string: String) -> String {
-        let named: [String: String] = [
-            "amp": "&", "lt": "<", "gt": ">", "quot": "\"", "apos": "'", "nbsp": " "
-        ]
-        let pattern = #"&(?:#([0-9]+)|#[xX]([0-9A-Fa-f]+)|([A-Za-z]+));"#
-        guard let regex = try? NSRegularExpression(pattern: pattern) else { return string }
-        let matches = regex.matches(in: string, range: NSRange(string.startIndex..., in: string))
+        let matches = entityRegex.matches(in: string, range: NSRange(string.startIndex..., in: string))
+        guard !matches.isEmpty else { return string }
         var result = string
         for match in matches.reversed() {
             guard let range = Range(match.range, in: result) else { continue }
@@ -185,7 +231,7 @@ public enum ExcerptNormalizer {
                 replacement = String(Character(scalar))
             } else if match.range(at: 3).location != NSNotFound,
                       let nameRange = Range(match.range(at: 3), in: result) {
-                replacement = named[String(result[nameRange]).lowercased()]
+                replacement = namedEntities[String(result[nameRange]).lowercased()]
             } else {
                 replacement = nil
             }

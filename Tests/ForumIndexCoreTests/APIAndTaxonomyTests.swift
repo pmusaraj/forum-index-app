@@ -1040,6 +1040,51 @@ final class TaxonomyCacheTests: XCTestCase {
         XCTAssertEqual(fetchCount, 2)
     }
 
+    func testDiskCacheServesImmediatelyAcrossInstancesAndRefreshUpdatesIt() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("TaxonomyCacheTests-\(UUID().uuidString)")
+        let fileURL = directory.appendingPathComponent("taxonomy.json")
+        defer { try? FileManager.default.removeItem(at: directory) }
+
+        let initial = NavigationEnvelope(
+            version: "v2",
+            window: "7d",
+            subjectAreas: [SubjectArea(id: 1, name: "AI", slug: "ai", topicCount: 20, subjects: [])]
+        )
+        let updated = NavigationEnvelope(
+            version: "v2",
+            window: "7d",
+            subjectAreas: [SubjectArea(id: 2, name: "Markets", slug: "markets", topicCount: 30, subjects: [])]
+        )
+
+        let firstAPI = StubAPIClient(taxonomies: [initial])
+        let firstCache = LaunchTaxonomyCache(apiClient: firstAPI, storageURL: fileURL)
+        let loaded = try await firstCache.load()
+        XCTAssertEqual(loaded, initial)
+        let servedFromDiskFirst = await firstCache.servedDiskCache
+        XCTAssertFalse(servedFromDiskFirst)
+
+        let secondAPI = StubAPIClient(taxonomies: [updated])
+        let secondCache = LaunchTaxonomyCache(apiClient: secondAPI, storageURL: fileURL)
+        let diskLoaded = try await secondCache.load()
+        XCTAssertEqual(diskLoaded, initial)
+        let servedFromDiskSecond = await secondCache.servedDiskCache
+        XCTAssertTrue(servedFromDiskSecond)
+        let secondFetchesBeforeRefresh = await secondAPI.taxonomyFetchCount
+        XCTAssertEqual(secondFetchesBeforeRefresh, 0)
+
+        let refreshed = try await secondCache.refresh()
+        XCTAssertEqual(refreshed, updated)
+        let servedFromDiskAfterRefresh = await secondCache.servedDiskCache
+        XCTAssertFalse(servedFromDiskAfterRefresh)
+
+        let thirdAPI = StubAPIClient(taxonomies: [])
+        let thirdCache = LaunchTaxonomyCache(apiClient: thirdAPI, storageURL: fileURL)
+        let thirdLoaded = try await thirdCache.load()
+        XCTAssertEqual(thirdLoaded, updated)
+        let thirdFetches = await thirdAPI.taxonomyFetchCount
+        XCTAssertEqual(thirdFetches, 0)
+    }
+
     func testLaunchFilteringKeepsOnlyCountsAtLeastTenAndPreservesOrder() {
         let envelope = NavigationEnvelope(window: "7d", subjectAreas: [
             SubjectArea(id: 1, name: "First", slug: "first", topicCount: 10, subjects: [

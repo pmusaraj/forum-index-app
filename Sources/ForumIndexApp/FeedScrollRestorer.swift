@@ -48,7 +48,11 @@ final class FeedScrollRestorer {
 #if os(iOS)
         guard observation == nil, let scrollView else { return }
         observation = scrollView.observe(\.contentOffset, options: [.new]) { [weak self] _, _ in
-            Task { @MainActor [weak self] in self?.recordOffset() }
+            if Thread.isMainThread {
+                MainActor.assumeIsolated { self?.recordOffset() }
+            } else {
+                Task { @MainActor [weak self] in self?.recordOffset() }
+            }
         }
 #endif
     }

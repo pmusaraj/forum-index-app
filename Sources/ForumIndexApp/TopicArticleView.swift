@@ -15,7 +15,9 @@ struct TopicArticleView: View {
     @State private var didPosition = false
     @State private var hasScrolled = false
     @State private var isNearStart = false
-    @State private var visiblePostFrames: [Int: CGRect] = [:]
+    @State private var isScrollIdle = true
+    @State private var showsStickyTitle = false
+    @State private var scrollTracker = ArticleScrollTracker()
     @State private var prependAnchor: Int?
     @State private var isRestoringPrevious = false
     @State private var previousRetry = 0
@@ -24,13 +26,16 @@ struct TopicArticleView: View {
     @State private var isNearEnd = false
     @State private var retryCount = 0
     @State private var attemptedRetry = 0
-    @State private var titleVisibility = TopicTitleVisibility()
-    @State private var titleHeight: CGFloat = 0
-    @State private var scrollPhase = ScrollPhase.idle
+    @State private var selectedImage: TopicImage?
+    @Environment(\.openURL) private var openURL
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.readerTypography) private var typography
+#if os(iOS)
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.iPadCommandBridge) private var iPadCommandBridge
+    @State private var scrollRegistrationID = UUID()
+#endif
     @State private var scrollPosition = ScrollPosition()
-    @State private var pageGeometry = TitleScrollGeometry(offset: 0, contentHeight: 0, viewportHeight: 0)
 #if os(macOS)
     @ScaledMetric(relativeTo: .body) private var metadataFontSize = 15.0
 #endif
@@ -51,7 +56,7 @@ struct TopicArticleView: View {
                     VStack(alignment: .leading, spacing: 16) {
                         VStack(alignment: .leading, spacing: 12) {
                             TopicTitleElement(title: title)
-                                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { titleHeight = $0 }
+                                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { scrollTracker.titleHeight = $0 }
                             ViewThatFits(in: .horizontal) {
                                 HStack(spacing: 12) {
                                     TopicAuthorByline(
@@ -87,7 +92,12 @@ struct TopicArticleView: View {
                                     .font(.subheadline)
                                     .foregroundStyle(.secondary)
                                     .accessibilityAddTraits(.isHeader)
-                                TopicMarkdownContent(markdown: summary, baseURL: url)
+                                TopicMarkdownContent(
+                                    segments: reader.summarySegments.isEmpty
+                                        ? MarkdownOnebox.segments(in: summary)
+                                        : reader.summarySegments,
+                                    baseURL: url
+                                )
                             }
                             .padding(16)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -123,7 +133,7 @@ struct TopicArticleView: View {
                                         .accessibilityValue("Post \(post.postNumber ?? 0)")
                                 }
                                 if reader.startsTopic, post.id == reader.posts.first?.id {
-                                    TopicMarkdownContent(markdown: post.markdown, baseURL: url)
+                                    TopicMarkdownContent(segments: post.segments, baseURL: url)
                                     if let count = reader.replyCount ?? replyCount, count > 0 {
                                         VStack(alignment: .leading, spacing: 12) {
                                             Divider()
@@ -152,11 +162,14 @@ struct TopicArticleView: View {
                                 geometry.frame(in: .scrollView(axis: .vertical))
                             } action: { frame in
                                 guard isActive, reader.previousPageURL != nil else { return }
-                                if frame.maxY > 0 && frame.minY < pageGeometry.viewportHeight {
-                                    visiblePostFrames[post.id] = frame
+                                if frame.maxY > 0 && frame.minY < scrollTracker.pageGeometry.viewportHeight {
+                                    scrollTracker.visiblePostFrames[post.id] = frame
                                 } else {
-                                    visiblePostFrames.removeValue(forKey: post.id)
+                                    scrollTracker.visiblePostFrames.removeValue(forKey: post.id)
                                 }
+                            }
+                            .onDisappear {
+                                scrollTracker.visiblePostFrames.removeValue(forKey: post.id)
                             }
                         }
                         if reader.isLoadingMore {
@@ -175,7 +188,27 @@ struct TopicArticleView: View {
                                               participantCount: reader.participantCount, url: url)
                         }
                     }
-                    .scrollTargetLayout()
+                    .textual.inlineStyle(
+                        .gitHub
+                            .code(.monospaced, .fontScale(0.85), .backgroundColor(Color("BrandSurface")))
+                            .link(.foregroundColor(.accentColor))
+                    )
+                    .textual.blockQuoteStyle(TopicBlockQuoteStyle())
+                    .textual.thematicBreakStyle(TopicThematicBreakStyle())
+                    .textual.tableStyle(TopicTableStyle())
+                    .textual.tableCellStyle(TopicTableCellStyle())
+                    .modifier(ReaderTypographyModifier())
+                    .textual.structuredTextStyle(.gitHub)
+                    .textual.imageAttachmentLoader(BoundedImageAttachmentLoader(relativeTo: url))
+                    .textual.textSelection(.enabled)
+                    .environment(\.openURL, OpenURLAction { destination in
+                        if let image = TopicImage(link: destination) {
+                            selectedImage = image
+                        } else {
+                            openURL(destination)
+                        }
+                        return .handled
+                    })
                     .frame(maxWidth: 720, alignment: .leading)
                     .padding(.leading, safeAreaInsets.leading + typography.inset)
                     .padding(.trailing, safeAreaInsets.trailing + typography.inset)
@@ -185,7 +218,7 @@ struct TopicArticleView: View {
                     // Keep the last link above the floating share, bookmark, and dismiss controls.
                     .padding(.bottom, safeAreaInsets.bottom + 110)
 #else
-                    .padding(.bottom, safeAreaInsets.bottom)
+                    .padding(.bottom, safeAreaInsets.bottom + (horizontalSizeClass == .regular ? 96 : 0))
 #endif
                     .frame(maxWidth: .infinity)
                 }
@@ -207,6 +240,17 @@ struct TopicArticleView: View {
 #if os(macOS)
                 .background(MacMarkdownPageKeys(isActive: isActive, scroll: scrollPage))
                 .focusedSceneValue(\.markdownScroll, isActive ? MacMarkdownScrollAction(scroll: scrollPage) : nil)
+#else
+                .onChange(of: isActive, initial: true) { _, active in
+                    if active {
+                        iPadCommandBridge?.registerMarkdownScroll(id: scrollRegistrationID, scroll: scrollPage)
+                    } else {
+                        iPadCommandBridge?.unregisterMarkdownScroll(id: scrollRegistrationID)
+                    }
+                }
+                .onDisappear {
+                    iPadCommandBridge?.unregisterMarkdownScroll(id: scrollRegistrationID)
+                }
 #endif
                 .onScrollGeometryChange(for: Bool.self) { geometry in
                     TopicPagination.isNearEnd(
@@ -218,8 +262,14 @@ struct TopicArticleView: View {
                     isNearEnd = nearEnd
                 }
                 .onScrollPhaseChange { _, phase in
-                    scrollPhase = phase
-                    if phase == .interacting { hasScrolled = true }
+                    scrollTracker.scrollPhase = phase
+                    if phase == .interacting, !hasScrolled {
+                        hasScrolled = true
+                    }
+                    let idle = phase == .idle
+                    if isScrollIdle != idle {
+                        isScrollIdle = idle
+                    }
                 }
                 .onScrollGeometryChange(for: TitleScrollGeometry.self) { geometry in
                     TitleScrollGeometry(offset: geometry.visibleRect.minY,
@@ -227,16 +277,20 @@ struct TopicArticleView: View {
                                         viewportHeight: geometry.containerSize.height)
                 } action: { _, geometry in
                     guard isActive else { return }
-                    pageGeometry = geometry
-                    titleVisibility.update(
-                        offset: geometry.offset, titleBottom: titleHeight + 12,
+                    scrollTracker.pageGeometry = geometry
+                    scrollTracker.titleVisibility.update(
+                        offset: geometry.offset, titleBottom: scrollTracker.titleHeight + 12,
                         contentHeight: geometry.contentHeight, viewportHeight: geometry.viewportHeight,
-                        isScrolling: scrollPhase == .interacting || scrollPhase == .decelerating
+                        isScrolling: scrollTracker.scrollPhase == .interacting || scrollTracker.scrollPhase == .decelerating
                     )
+                    let nextVisible = scrollTracker.titleVisibility.isVisible
+                    if showsStickyTitle != nextVisible {
+                        showsStickyTitle = nextVisible
+                    }
                 }
                 .accessibilityIdentifier("topic-markdown-preview")
                 .overlay(alignment: .top) {
-                    if isActive && titleVisibility.isVisible {
+                    if isActive && showsStickyTitle {
                         TopicTitleElement(title: title, isCompact: true)
                             .frame(maxWidth: 720, alignment: .leading)
                             .padding(.leading, safeAreaInsets.leading + typography.inset)
@@ -249,26 +303,36 @@ struct TopicArticleView: View {
                     }
                 }
                 .clipped()
-                .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: titleVisibility.isVisible)
-                .onChange(of: isActive) { _, _ in titleVisibility = TopicTitleVisibility() }
-                .task(id: TopicPaginationRequest(url: isActive && isNearEnd ? reader.nextPageURL : nil, retry: retryCount)) {
-                    guard isActive, isNearEnd else { return }
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: showsStickyTitle)
+                .onChange(of: isActive) { _, _ in
+                    scrollTracker.titleVisibility = TopicTitleVisibility()
+                    if showsStickyTitle {
+                        showsStickyTitle = false
+                    }
+                }
+                .task(id: TopicPaginationRequest(url: isActive && didPosition && isNearEnd ? reader.nextPageURL : nil, retry: retryCount)) {
+                    guard isActive, didPosition, isNearEnd else { return }
                     let retrying = retryCount != attemptedRetry
+                    if !hasScrolled && !retrying {
+                        // Allow initial StructuredText layout to settle before auto-loading page 2.
+                        try? await Task.sleep(for: .milliseconds(100))
+                        guard !Task.isCancelled, isActive, isNearEnd else { return }
+                    }
                     attemptedRetry = retryCount
                     await reader.loadNextPage(retrying: retrying)
                 }
                 .task(id: TopicPaginationRequest(
-                    url: isActive && didPosition && scrollPhase == .idle && (hasScrolled && isNearStart || previousRetry > 0)
+                    url: isActive && didPosition && isScrollIdle && (hasScrolled && isNearStart || previousRetry > 0)
                         ? reader.previousPageURL : nil,
                     retry: previousRetry
                 )) {
-                    guard isActive, didPosition, scrollPhase == .idle, !isRestoringPrevious,
+                    guard isActive, didPosition, isScrollIdle, !isRestoringPrevious,
                           hasScrolled && isNearStart || previousRetry != attemptedPreviousRetry else { return }
                     isRestoringPrevious = true
                     defer { isRestoringPrevious = false }
                     let retrying = previousRetry != attemptedPreviousRetry
                     attemptedPreviousRetry = previousRetry
-                    let anchor = visiblePostFrames.min { $0.value.minY < $1.value.minY }
+                    let anchor = scrollTracker.visiblePostFrames.min { $0.value.minY < $1.value.minY }
                     let restoration = anchor?.key ?? reader.posts.first?.id
                     let previousFirstID = reader.posts.first?.id
                     prependAnchor = restoration
@@ -282,7 +346,13 @@ struct TopicArticleView: View {
             }
         }
         .background(Color("BrandBackground"), ignoresSafeAreaEdges: [])
+#if os(macOS)
+        .sheet(item: $selectedImage) { TopicImageLightbox(image: $0) }
+#else
+        .fullScreenCover(item: $selectedImage) { TopicImageLightbox(image: $0) }
+#endif
     }
+
     private func recordRead(_ post: MarkdownPost) {
         guard isActive, didPosition, !reader.isLoadingPrevious else { return }
         if let number = post.postNumber {
@@ -314,9 +384,9 @@ struct TopicArticleView: View {
         }
     }
 
-#if os(macOS)
     private func scrollPage(_ direction: Int) {
         guard isActive else { return }
+        let pageGeometry = scrollTracker.pageGeometry
         let distance = max(0, pageGeometry.viewportHeight - 60)
         let maximum = max(0, pageGeometry.contentHeight - pageGeometry.viewportHeight)
         let target = min(maximum, max(0, pageGeometry.offset + CGFloat(direction) * distance))
@@ -324,8 +394,14 @@ struct TopicArticleView: View {
             scrollPosition.scrollTo(y: target)
         }
     }
-#endif
+}
 
+private final class ArticleScrollTracker {
+    var titleVisibility = TopicTitleVisibility()
+    var pageGeometry = TitleScrollGeometry(offset: 0, contentHeight: 0, viewportHeight: 0)
+    var titleHeight: CGFloat = 0
+    var scrollPhase: ScrollPhase = .idle
+    var visiblePostFrames: [Int: CGRect] = [:]
 }
 
 private struct TitleScrollGeometry: Equatable {

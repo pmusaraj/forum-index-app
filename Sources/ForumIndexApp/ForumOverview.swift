@@ -11,7 +11,7 @@ struct ForumOverview: View {
         VStack(alignment: .leading, spacing: 16) {
             if let detail {
                 HStack(spacing: 10) {
-                    AsyncImage(url: detail.forum.iconURL) { image in
+                    CachedRemoteImage(url: detail.forum.iconURL, pixelSize: 72) { image in
                         image.resizable().scaledToFit()
                     } placeholder: {
                         Image(systemName: "globe").foregroundStyle(.secondary)
@@ -90,10 +90,10 @@ struct ForumOverview: View {
                let fixture = ProcessInfo.processInfo.environment["FORUM_INDEX_UI_TEST_FORUM_DETAIL"] {
                 result = try JSONDecoder().decode(ForumDetailEnvelope.self, from: Data(fixture.utf8)).forum
             } else {
-                result = try await URLSessionForumIndexAPIClient().fetchForum(id: forumID)
+                result = try await ForumDetailCache.shared.load(id: forumID)
             }
 #else
-            result = try await URLSessionForumIndexAPIClient().fetchForum(id: forumID)
+            result = try await ForumDetailCache.shared.load(id: forumID)
 #endif
             try Task.checkCancellation()
             detail = result

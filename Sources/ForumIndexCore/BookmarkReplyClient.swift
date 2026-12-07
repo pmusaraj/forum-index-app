@@ -34,11 +34,7 @@ public struct BookmarkReplyClient: Sendable {
         }
         let activity = try JSONDecoder().decode(Activity.self, from: data)
         guard let value = activity.last_posted_at else { return nil }
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        if let date = formatter.date(from: value) { return date }
-        formatter.formatOptions = [.withInternetDateTime]
-        guard let date = formatter.date(from: value) else { throw URLError(.cannotParseResponse) }
+        guard let date = ISO8601DateParsing.parse(value) else { throw URLError(.cannotParseResponse) }
         return date
     }
 

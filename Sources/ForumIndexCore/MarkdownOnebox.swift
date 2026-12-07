@@ -7,7 +7,12 @@ public struct MarkdownOnebox: Equatable, Sendable, Identifiable {
     public let markdown: String
     public let isOnebox: Bool
 
+    private static let escapablePunctuation = CharacterSet(charactersIn: "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~")
+
     public static func segments(in markdown: String) -> [Self] {
+        guard markdown.contains("> <") else {
+            return [Self(id: 0, markdown: markdown, isOnebox: false)]
+        }
         let lines = markdown.components(separatedBy: "\n")
         var segments: [Self] = []
         var start = 0
@@ -63,12 +68,11 @@ public struct MarkdownOnebox: Equatable, Sendable, Identifiable {
     }
 
     private static func unescape(_ value: String) -> String {
-        let punctuation = CharacterSet(charactersIn: "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~")
         let scalars = Array(value.unicodeScalars)
         var result = String.UnicodeScalarView()
         var index = 0
         while index < scalars.count {
-            if scalars[index] == "\\", index + 1 < scalars.count, punctuation.contains(scalars[index + 1]) {
+            if scalars[index] == "\\", index + 1 < scalars.count, escapablePunctuation.contains(scalars[index + 1]) {
                 index += 1
             }
             result.append(scalars[index])

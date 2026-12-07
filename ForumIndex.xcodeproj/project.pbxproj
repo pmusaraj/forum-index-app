@@ -3,11 +3,12 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 63;
+	objectVersion = 77;
 	objects = {
 
 /* Begin PBXBuildFile section */
 		020F9A07CC7903FF1EDD5A32 /* TopicImageMarkdownParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39BDAFD989E3B484407AB861 /* TopicImageMarkdownParser.swift */; };
+		0287D919F5C3150A2B29EDA6 /* CachedImageLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 534116F9C26D984940DD820D /* CachedImageLoader.swift */; };
 		033ED709EDEBF082BEE7BF1A /* BookmarkResumeUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B368CC8D416220C1D25FBBC /* BookmarkResumeUITests.swift */; };
 		039275371089AB3365EAEE7A /* MarkdownOnebox.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00B98291C38EA25A466B5667 /* MarkdownOnebox.swift */; };
 		03AAEF162F69353BD8EBCA66 /* ReaderParagraphStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = C90C2CEF613DACBE97CE6A09 /* ReaderParagraphStyle.swift */; };
@@ -16,11 +17,15 @@
 		06EFEE8C77E73BE699CC3944 /* SubjectPager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12725ADED2B874368E3A740F /* SubjectPager.swift */; };
 		080259209FE5FE5A0F244BED /* TopicMarkdownTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2796E79BC7A6FC8E7BAA5A1E /* TopicMarkdownTests.swift */; };
 		080BC0E9B524B733E47A75E8 /* ForumIndexCore_iOS.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2238C3D4B9D10843F0E8E608 /* ForumIndexCore_iOS.framework */; };
+		08598D81CA8DFDC2E33371C6 /* SubjectPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE02D02BFEAD892C25F70AE4 /* SubjectPickerView.swift */; };
 		08EAA8401C78D9508D4B866B /* APIModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81C41D3B8E1FB2CA2D7706EC /* APIModels.swift */; };
 		0956FD0F4959551EDBB9B083 /* MacReaderSidebar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B374FDCD0DF25CB091639EF /* MacReaderSidebar.swift */; };
+		0982387AA11D9CF46C95AA87 /* BookmarkStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77850601AAC9C9F3144C260D /* BookmarkStore.swift */; };
+		0AC6A35937F8E58C808467B5 /* TopicListSkeleton.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0F5048EE2760FDCB59473F8 /* TopicListSkeleton.swift */; };
 		0BF20FEDBFDA509F932FAC94 /* APIAndTaxonomyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B58932172AE180E076A4646 /* APIAndTaxonomyTests.swift */; };
 		0E604E56D4589818F3DCF572 /* MacTopicStarAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12B2144A5D03C7C3303919C6 /* MacTopicStarAction.swift */; };
 		0EFA6AC3FA1968D365929897 /* FeedScrollProbeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C16E32CA35F9A0AC05794C16 /* FeedScrollProbeView.swift */; };
+		0F72576E9D9F98464222C374 /* SignalEnrollmentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 198762C77403D198800B8B2D /* SignalEnrollmentView.swift */; };
 		0FBFC99BA9A97FD2CFDAD0B5 /* BookmarkReplyClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14D749968DDC2BB8B6DCA02E /* BookmarkReplyClient.swift */; };
 		126DFE4FE2250367D4D7EA51 /* PostRelativeDate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73FC34145BD9084A67BDEA58 /* PostRelativeDate.swift */; };
 		13294B2FEEC72CECE93FFED7 /* TopicTableCellStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C259D74172F1F8872B4B612 /* TopicTableCellStyle.swift */; };
@@ -44,42 +49,54 @@
 		20FFA5014489FF02554B9ACE /* MacTopicDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 234E40CC75EA67A5C5BF5266 /* MacTopicDetailView.swift */; };
 		224C865334E5720749378299 /* TopicDocumentCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5A06579E0A7EA69E65494AB /* TopicDocumentCache.swift */; };
 		22992D92B808D2F88DEE0270 /* ReaderTypography.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3796C52E2E57990E366FA7F /* ReaderTypography.swift */; };
+		2449D15781D1B0AB2B37E9CA /* FeedFailureBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1DB87B30ECD2B958075DD1A /* FeedFailureBanner.swift */; };
 		245E92A8499D97912FEBB779 /* MarkdownTopicReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 466242596B272F580786D1A9 /* MarkdownTopicReader.swift */; };
 		24980F8CF1FA741913F35D41 /* TopicDetailRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FC5AD7E77A26B0221AB772F /* TopicDetailRoute.swift */; };
 		24CBB2BCA29635A815492189 /* SignalStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6522DA1098892FA1D67FE006 /* SignalStoreTests.swift */; };
+		265D5C0F83E8291F577ABF01 /* ForumDetailCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBAEE77E9D59D5ACFFE7B7BA /* ForumDetailCache.swift */; };
 		26D7C322CBA371FB0E89D546 /* MarkdownPost.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD528BDB84D1B63E07648315 /* MarkdownPost.swift */; };
+		27707EC3D09973D66F1A8E0F /* CachedRemoteImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F2E07AA0E677B00D8D5158E /* CachedRemoteImage.swift */; };
 		298A572AFA51671E76B8E41F /* MacReaderCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D07D37F6F0F84F67825A82C /* MacReaderCommands.swift */; };
 		29FC63E344731C89AA3647E2 /* FeedbackSubmission.swift in Sources */ = {isa = PBXBuildFile; fileRef = A18750024688492C0941AECD /* FeedbackSubmission.swift */; };
 		2A24861F6CF47C77D1B938AC /* FeedScrollProbe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99C246EE8D35E39B46A466C8 /* FeedScrollProbe.swift */; };
 		2A80F86E35C9F90B34A01CFE /* TopicTableStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = C386463E4BEF12981677537D /* TopicTableStyle.swift */; };
 		2BCDE0EA1994F7C9AECD3AC3 /* DailyIndexStatsCacheTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44379A26142197E718791B68 /* DailyIndexStatsCacheTests.swift */; };
+		2C79C485B40DEF284B8E0C5F /* SignalEnrollmentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 198762C77403D198800B8B2D /* SignalEnrollmentView.swift */; };
 		2D2F42CF97F69551D2A3987D /* TopicImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FA0FB67DCDAF5BA38E73D9D /* TopicImage.swift */; };
 		2DEB885EAC47EE7B7EFD9425 /* MacTopicStarAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12B2144A5D03C7C3303919C6 /* MacTopicStarAction.swift */; };
 		2E9BC2718550C35C9DADC991 /* SignalStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6522DA1098892FA1D67FE006 /* SignalStoreTests.swift */; };
+		2F66320215CFECB47A288079 /* MacBookmarksList.swift in Sources */ = {isa = PBXBuildFile; fileRef = C497BB1919106A92711A0D16 /* MacBookmarksList.swift */; };
 		2FB49C3913AD4C081FB94475 /* TopicPagination.swift in Sources */ = {isa = PBXBuildFile; fileRef = 562DDB39B7341DFB448CB0DF /* TopicPagination.swift */; };
 		2FC21EEC01CA94163E940D9C /* MarkdownTopicPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFD797C4899150D806CF19F0 /* MarkdownTopicPreview.swift */; };
 		30C70211081B6508A9D2E480 /* TopicImageLightbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = F67A1AA14F34ACBEB0544D8A /* TopicImageLightbox.swift */; };
 		3105311ED85B93ED07EFB123 /* TopicMarkdownContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2B9C006024855E496A6513B /* TopicMarkdownContent.swift */; };
 		33AF7ECB7301D77B161AB406 /* TopicForumHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 810262D0D4EF26B57C96708B /* TopicForumHeader.swift */; };
+		33BF85775EC8B315F752C364 /* SubjectSelectionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EA319EDFE2DF9F59DC5959E /* SubjectSelectionStore.swift */; };
 		33E0A9FEA025DA67A9EC204F /* SubjectPager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12725ADED2B874368E3A740F /* SubjectPager.swift */; };
+		341EAAC23F8F398922553C18 /* CachedRemoteImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F2E07AA0E677B00D8D5158E /* CachedRemoteImage.swift */; };
 		34D43973000631D3119A480A /* FeedbackSubmission.swift in Sources */ = {isa = PBXBuildFile; fileRef = A18750024688492C0941AECD /* FeedbackSubmission.swift */; };
 		35498515F4413D7B30884E99 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 7429D41CF6EA6984A00329BE /* PrivacyInfo.xcprivacy */; };
+		35D45FE90872E56D3764B6BB /* WebPageSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09A3C6675F2A9F103A601851 /* WebPageSheet.swift */; };
 		373BCD2B70A2EB532112E6FE /* FeedbackView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD525F4F301548F68A8717CB /* FeedbackView.swift */; };
 		38D1A78EE0ACC65D8F56DA2B /* DeviceNickname.swift in Sources */ = {isa = PBXBuildFile; fileRef = 981C787D88B1FB285B3CA4F5 /* DeviceNickname.swift */; };
 		3903999F7FF0D5F240A85765 /* TopicDocumentCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5A06579E0A7EA69E65494AB /* TopicDocumentCache.swift */; };
 		3935823A59FE0F7868E25709 /* TopicPaginationRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D59C528A46DC54E60372312 /* TopicPaginationRequest.swift */; };
 		39AE9D9FD174983FF01CC79D /* MarkdownOnebox.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00B98291C38EA25A466B5667 /* MarkdownOnebox.swift */; };
+		39C6E9BF6BC965E7B8F948E2 /* FeedColumnView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2ACA9C37D7B1401D09B1B88F /* FeedColumnView.swift */; };
 		39E45210B5C2AB14B3EE6F2A /* Bookmark.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AEB655CBEC0F0F029373B26 /* Bookmark.swift */; };
 		3A013FFE137ED6429538A7F3 /* FeedScrollReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD828BBBB6810E915BC06D9F /* FeedScrollReader.swift */; };
 		3A311010D0B28F5A41E2F843 /* WebHeaderStylePreference.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A32341D82CDA241A0F67E4B /* WebHeaderStylePreference.swift */; };
 		3ACE1753B42861064B3C3D3F /* ReaderHeadingStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01CB65B6744EC45D65FBB78F /* ReaderHeadingStyle.swift */; };
+		3B26BCF4229FFD6F115BBAA5 /* DefaultsObservation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28C75BBFD2F64849AEFD5683 /* DefaultsObservation.swift */; };
 		3ED33BAE7AA381EDF6CB9425 /* TopicDetailSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFA565DB8DF4CBD46C17F5AE /* TopicDetailSession.swift */; };
+		3F38BC95B994DF7BFD999063 /* IPadReaderSidebar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B694D01D169E2264478900D /* IPadReaderSidebar.swift */; };
 		41B3DC5182E5AD7D275629BC /* TopicPostView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C355354A58F95EFA9313F43E /* TopicPostView.swift */; };
 		42920B7EC9B6583DEC4D79C8 /* MarkdownTopicReaderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0262E2B23CC3F141813D34F /* MarkdownTopicReaderTests.swift */; };
 		432738CF707E1C3EC20C2B65 /* Security.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = FFF8D200D193AC5D06914C9A /* Security.framework */; };
 		4364D2B27DA6E0315837600B /* SystemAppearanceObserver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42160F85EDE7431F4F986179 /* SystemAppearanceObserver.swift */; };
 		452DB8B4BE8EA1C3FFD41690 /* TopicReaderFooter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A788CD5D6BCE0C707A1BF357 /* TopicReaderFooter.swift */; };
 		4547C15E9C4B280CD598A12D /* TopicResumeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7B21AA89C13545AD4E15FBD /* TopicResumeTests.swift */; };
+		45A79199C300D8CFE56F9823 /* IPadTopicDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E35A8A97EB9C73AF58D840EF /* IPadTopicDetailView.swift */; };
 		46AA1AB75AE7C5F2E6D336B6 /* ForumOverview.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDCFEF89DBC906269D0FD744 /* ForumOverview.swift */; };
 		46B86FD05369A1C1B66526E6 /* TopicNavigationUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC134986774C28F2C2AD2EBE /* TopicNavigationUITests.swift */; };
 		488B9B42CAD422E79149BCB9 /* MacReaderNavigationActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = D870054DCF01FCD4C8FFCA76 /* MacReaderNavigationActions.swift */; };
@@ -101,23 +118,32 @@
 		5A9E265FD5164F9766EDC147 /* ReaderSceneModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D14BC6CC9C35416DDCCBC5B /* ReaderSceneModel.swift */; };
 		5CE8D324705195FA1C9FC427 /* MarkdownTopicDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C6D0DAA87A8B4BE8D8FA766 /* MarkdownTopicDocument.swift */; };
 		5D6D1A80856C18C289E40AF7 /* TopicTitleVisibility.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A595E994F0FD734F4AD228A /* TopicTitleVisibility.swift */; };
+		5ED9F0D4B0A545EDDB63A67A /* SubjectSelectionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EA319EDFE2DF9F59DC5959E /* SubjectSelectionStore.swift */; };
 		5F5DEA2827031EEDFED5283E /* Fixtures in Resources */ = {isa = PBXBuildFile; fileRef = 7B8DFE1E13E34068138C549E /* Fixtures */; };
 		5F884BF2A720EDA57709A87D /* DailyIndexStatsCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A4206524D8DFF44CAC09BBE /* DailyIndexStatsCache.swift */; };
 		60C144464728CC8D9A56FB3A /* TopicArticleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E884566DE110080006C10FA /* TopicArticleView.swift */; };
 		61113220F81CA6A97B8F055E /* TopicReaderFooter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A788CD5D6BCE0C707A1BF357 /* TopicReaderFooter.swift */; };
 		61EC442A9B6DEE8ADB24EEA6 /* TopicTitleVisibilityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE711A1D6817920835D08F0B /* TopicTitleVisibilityTests.swift */; };
+		620A040856D56AE0BCFBF2E2 /* OpenedTopicsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 665B0491D731C4BD49B5501D /* OpenedTopicsStore.swift */; };
 		627017AB485B93E5F34922D3 /* MarkdownTopicReaderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0262E2B23CC3F141813D34F /* MarkdownTopicReaderTests.swift */; };
+		63CB6EA91439A62C65A38615 /* TopicRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 873EA5A457A15EAF43755DA6 /* TopicRow.swift */; };
 		6468BE84AA6A657227F6B1D7 /* ForumIndexCore_macOS.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = EB48F9B8977821EACAF602DB /* ForumIndexCore_macOS.framework */; };
 		658E0AC84A8303DC0924B14D /* HiddenBarPopGestureDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DE9C7AA05FB36B12DB5B60F /* HiddenBarPopGestureDelegate.swift */; };
 		659CB8B3191B10CE0F825F72 /* WebHeaderStylePreference.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A32341D82CDA241A0F67E4B /* WebHeaderStylePreference.swift */; };
 		67D2B67F81C0913F5B5895F9 /* TopicReadMarker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C252CB7F442830C4ED07F1F /* TopicReadMarker.swift */; };
+		689D492A234A2514DB6FD459 /* TopicListSkeleton.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0F5048EE2760FDCB59473F8 /* TopicListSkeleton.swift */; };
 		68B0C766FAA197163E168C91 /* ForumIndexCore_iOS.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2238C3D4B9D10843F0E8E608 /* ForumIndexCore_iOS.framework */; };
+		6985199FFE3CC53E1A91440C /* BookmarksSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7FFD90F5836EFAF1B34886C /* BookmarksSheet.swift */; };
 		69BD74056A9CFF449F57D0F7 /* TopicAuthorByline.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDB3DD2292C40A179F335EEF /* TopicAuthorByline.swift */; };
+		6B17505DD4E51426B08EDC78 /* ForumIcon.swift in Sources */ = {isa = PBXBuildFile; fileRef = D737329B3ECCEBC9CB97D0DE /* ForumIcon.swift */; };
 		6D92E2478786E818C537BBDB /* TopicAuthorByline.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDB3DD2292C40A179F335EEF /* TopicAuthorByline.swift */; };
 		6E556278D1E33FBEF5FDFE0A /* ForumIndexApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80BD2A59475064257A05FE47 /* ForumIndexApp.swift */; };
+		6EEFB03EAF3C3363D63529EB /* ForumDetailCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBAEE77E9D59D5ACFFE7B7BA /* ForumDetailCache.swift */; };
 		6F41EC4C4694B101C969F909 /* TopicPostView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C355354A58F95EFA9313F43E /* TopicPostView.swift */; };
 		6FEEE10ACBA9516DFA0B9AF3 /* TopicDocumentCacheTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E199B1E38B9B0ED548639FC /* TopicDocumentCacheTests.swift */; };
 		71231A3E1F2E7D71AA14322F /* ForumIconTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 514C2F18407BD3211E6D8177 /* ForumIconTests.swift */; };
+		717640A7C7347A307D3DE8CE /* IPadBookmarksList.swift in Sources */ = {isa = PBXBuildFile; fileRef = D26605355FE56620A811011C /* IPadBookmarksList.swift */; };
+		720620B16E4AE314D9482753 /* ISO8601DateParsing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 233628AE3EC3CA37195ED2E1 /* ISO8601DateParsing.swift */; };
 		72DD54BF59740EC0DC035EF5 /* BookmarkReplyClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14D749968DDC2BB8B6DCA02E /* BookmarkReplyClient.swift */; };
 		737888C7ED78820B8FA68545 /* SettingsSegmentedPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC87FF35C1FE0B3CF0D17BC0 /* SettingsSegmentedPicker.swift */; };
 		75C1CFE5EB474F57B7AFB2DD /* TopicResumeClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18E2045D3CFD680F1E4E5CD4 /* TopicResumeClient.swift */; };
@@ -141,18 +167,21 @@
 		8564DC3134B48FB95DB23231 /* TopicPresentationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8F265D84EF6D34C98E5A7D5 /* TopicPresentationTests.swift */; };
 		85D54CC96091B1DF750A7908 /* MarkdownPreviewPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 155A6D2F46EB9B107178352F /* MarkdownPreviewPage.swift */; };
 		86DE9C211040E583D4424C2A /* TopicPaginationRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D59C528A46DC54E60372312 /* TopicPaginationRequest.swift */; };
-		876880EC724EBAC7E8771FBE /* TopicMarkdownSegments.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A97A983A23BEF2DDD54311E /* TopicMarkdownSegments.swift */; };
 		87F10BEFE5CF33168381A57D /* TopicPresentationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8F265D84EF6D34C98E5A7D5 /* TopicPresentationTests.swift */; };
 		896455033E24D0D841D6F3A2 /* MarkdownOneboxTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 858634EB1543AA80663AA771 /* MarkdownOneboxTests.swift */; };
+		8AF5C5D663E2CE2ABEEDE89B /* FeedColumnView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2ACA9C37D7B1401D09B1B88F /* FeedColumnView.swift */; };
 		8B74754ACCC7C498B4BB4FDC /* Textual in Frameworks */ = {isa = PBXBuildFile; productRef = 6E1AD97FE9ED2A4240BE721B /* Textual */; };
 		8B74993DF023E1B9BDB2A057 /* Textual in Frameworks */ = {isa = PBXBuildFile; productRef = 756BE99B5982A5A014C58438 /* Textual */; };
 		8CA0FF722DB8ABAE9034A246 /* TopicMarkdownClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C9254D15F35B235305E193E /* TopicMarkdownClient.swift */; };
 		8CB6573FE2BF2C20EA5B9771 /* TopicThematicBreakStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03986F66535F298B608B6668 /* TopicThematicBreakStyle.swift */; };
 		8D08C75DD33A40E014432066 /* TopicPreviewActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 625D6A23BD76EB5055B97560 /* TopicPreviewActions.swift */; };
+		8D534733FAFBE597C0FDE378 /* IPadReaderCommandBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 501071895B8BB8159A215944 /* IPadReaderCommandBridge.swift */; };
 		8D66A901E0636D5E87A3CC05 /* TopicHostingController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BE55E7AF0E0016DE8F6503C /* TopicHostingController.swift */; };
 		8DA4E11B401A45ACBFFA880F /* SubjectSelection.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD84391013B3E668F3F6F6B8 /* SubjectSelection.swift */; };
+		8DC2FEFCAF612C2D661E2646 /* IPadBookmarksList.swift in Sources */ = {isa = PBXBuildFile; fileRef = D26605355FE56620A811011C /* IPadBookmarksList.swift */; };
 		90098E89A74BA247DADC2DC5 /* SubjectSelection.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD84391013B3E668F3F6F6B8 /* SubjectSelection.swift */; };
 		902FF13679B3C610AB3F80F0 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2D181053022941A2CC9140CF /* Assets.xcassets */; };
+		90518BAC2E7C7667760D0A65 /* OpenedTopicsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 665B0491D731C4BD49B5501D /* OpenedTopicsStore.swift */; };
 		95115B68DF0C220F3E0289EA /* MarkdownPost.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD528BDB84D1B63E07648315 /* MarkdownPost.swift */; };
 		95ED5B0EEAD586ED687C0FFE /* SwipeNavigationUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70A8961BE6AA77EE63A167D5 /* SwipeNavigationUITests.swift */; };
 		97F231CCD2BC8C7C51143224 /* APIAndTaxonomyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B58932172AE180E076A4646 /* APIAndTaxonomyTests.swift */; };
@@ -162,13 +191,20 @@
 		9BE06EB74BD0A0AD06CB52BB /* MacMarkdownPageKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 944C3152CD97345CAB8B34BA /* MacMarkdownPageKeys.swift */; };
 		9D208BBE0DDF6D3155312AB7 /* FeedCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1B03C7EA49F9741F08A5086 /* FeedCatalog.swift */; };
 		9D6C6C6C90F021C7A1E9F06B /* ForumIndexCoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75D9650518D850053425EC2B /* ForumIndexCoreTests.swift */; };
+		9DF19589BE37E9CF31BC7FE9 /* MacBookmarksList.swift in Sources */ = {isa = PBXBuildFile; fileRef = C497BB1919106A92711A0D16 /* MacBookmarksList.swift */; };
+		9E557BF64F87FF95852CF0AB /* IPadReaderCommandBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 501071895B8BB8159A215944 /* IPadReaderCommandBridge.swift */; };
+		9FB4B3775E296A8150E9D77E /* SubjectPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE02D02BFEAD892C25F70AE4 /* SubjectPickerView.swift */; };
 		A0B5F59C9080C045058985C2 /* MarkdownPreviewPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 155A6D2F46EB9B107178352F /* MarkdownPreviewPage.swift */; };
+		A0ECAE27C97B17FF5B0EC2AD /* BoundedImageAttachmentLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 360D5E450B77FABECD22A749 /* BoundedImageAttachmentLoader.swift */; };
 		A0FA10B4F6D35018A89F889C /* FeedScrollProbe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99C246EE8D35E39B46A466C8 /* FeedScrollProbe.swift */; };
 		A162CA4F2378CF96D26DD9A6 /* ForumIndexCoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75D9650518D850053425EC2B /* ForumIndexCoreTests.swift */; };
 		A1B0BDD1AD0745DA80C66BC1 /* ForumIndexCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C8F02EFEE59DAF80DA3B9A /* ForumIndexCore.swift */; };
+		A24B1CCD5C3039CBDFF2A9D6 /* WebPageSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09A3C6675F2A9F103A601851 /* WebPageSheet.swift */; };
 		A27EB5B5B3D6312AF4C4A1CD /* WebHeaderColorObserver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 651B7ABEAFED65E31747C4BA /* WebHeaderColorObserver.swift */; };
 		A2A76E5B0B7D48081CFC2795 /* FeedScrollProbeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C16E32CA35F9A0AC05794C16 /* FeedScrollProbeView.swift */; };
+		A2F0A64ABDDAE055D547C3AD /* ISO8601DateParsing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 233628AE3EC3CA37195ED2E1 /* ISO8601DateParsing.swift */; };
 		A46E953F43DC5B8A19FBFC09 /* TopicTitleElement.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4914B7EF888983D0FE03AB42 /* TopicTitleElement.swift */; };
+		A6138FE11ED92E782B1A584A /* TopicRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 873EA5A457A15EAF43755DA6 /* TopicRow.swift */; };
 		A7BC1936E4E9433CC2E98A6A /* MarkdownLinkedImages.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8ADD2AD9C68E1BC9287CBEB /* MarkdownLinkedImages.swift */; };
 		A7C5440A12318442387953FC /* TopicHostingController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BE55E7AF0E0016DE8F6503C /* TopicHostingController.swift */; };
 		A836B71D02A2355422A44A93 /* ForumDetail.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A6B34256A3E328DD3C960B3 /* ForumDetail.swift */; };
@@ -179,6 +215,7 @@
 		AE6E7F53ACB43D95D2253818 /* TopicPagination.swift in Sources */ = {isa = PBXBuildFile; fileRef = 562DDB39B7341DFB448CB0DF /* TopicPagination.swift */; };
 		AF2A295B75516D0890DE9078 /* feed.json in Resources */ = {isa = PBXBuildFile; fileRef = F5764D0E0C8D08ED1C4A3D6A /* feed.json */; };
 		AFF4E8F7DAE1358918BFCD6D /* TopicAboutSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD69D838057242CED2E9D972 /* TopicAboutSheet.swift */; };
+		B03981F319F943D82FC30897 /* ForumIcon.swift in Sources */ = {isa = PBXBuildFile; fileRef = D737329B3ECCEBC9CB97D0DE /* ForumIcon.swift */; };
 		B0C36C0B2C8FA1E83CCCC978 /* TopicImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FA0FB67DCDAF5BA38E73D9D /* TopicImage.swift */; };
 		B12C77DB4A1727CDB49364A1 /* TopicBlockQuoteStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC4CA188C7871CC07DA4E05D /* TopicBlockQuoteStyle.swift */; };
 		B2597C3E1C4F6281130494BC /* TopicPager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A0F777ABB60F067751B6207 /* TopicPager.swift */; };
@@ -186,10 +223,11 @@
 		B479898375BAB1D1133388DA /* TopicMarkdownContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2B9C006024855E496A6513B /* TopicMarkdownContent.swift */; };
 		B5F84ECCEDED4A6DA995CB1C /* APIModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81C41D3B8E1FB2CA2D7706EC /* APIModels.swift */; };
 		B627132E5203A5876F4BE3B4 /* FeedScrollRestorer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BD299CE9AA74C44A7C62453 /* FeedScrollRestorer.swift */; };
+		B6C8187691F20D2A0D5AB092 /* BoundedImageAttachmentLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 360D5E450B77FABECD22A749 /* BoundedImageAttachmentLoader.swift */; };
 		B72069E4FBE3C0E667FDC405 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 349F93395C2E0AD0A6385D19 /* ContentView.swift */; };
 		B737C67D7527C20C16414706 /* MarkdownOneboxTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 858634EB1543AA80663AA771 /* MarkdownOneboxTests.swift */; };
-		B9005B9523F098C1E92D7EFC /* TopicMarkdownSegments.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A97A983A23BEF2DDD54311E /* TopicMarkdownSegments.swift */; };
 		B94514E2038F2D8BEACAF22F /* DeviceNickname.swift in Sources */ = {isa = PBXBuildFile; fileRef = 981C787D88B1FB285B3CA4F5 /* DeviceNickname.swift */; };
+		BA4B434F0447AEB66D1A7930 /* MacAppStoreScreenshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCA16836C17E982661206774 /* MacAppStoreScreenshotTests.swift */; };
 		BDA671BB126EA9073A438850 /* TopicTitleElement.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4914B7EF888983D0FE03AB42 /* TopicTitleElement.swift */; };
 		BDBB1A34D2DC3CE67BCD7158 /* MarkdownTopicDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C6D0DAA87A8B4BE8D8FA766 /* MarkdownTopicDocument.swift */; };
 		BF14D19AD42148884A054C55 /* TopicThematicBreakStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03986F66535F298B608B6668 /* TopicThematicBreakStyle.swift */; };
@@ -226,6 +264,9 @@
 		DA1DA703AF8F899C2B57C7E4 /* MarkdownLinkedImages.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8ADD2AD9C68E1BC9287CBEB /* MarkdownLinkedImages.swift */; };
 		DA97B2966C290412B2403EB6 /* MacKeyboardShortcutsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADC6C894622EC0BF380CDE7F /* MacKeyboardShortcutsView.swift */; };
 		DAAC13E32ECF779C14D927F8 /* AppAppearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = A01A6CD10B2565C76E57CC81 /* AppAppearance.swift */; };
+		DB15815B61AA845C163F0037 /* DefaultsObservation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28C75BBFD2F64849AEFD5683 /* DefaultsObservation.swift */; };
+		DBC495422849919CD138BCAE /* CachedImageLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 534116F9C26D984940DD820D /* CachedImageLoader.swift */; };
+		DBDEBE4932DB873A289D65A6 /* IPadReaderSidebar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B694D01D169E2264478900D /* IPadReaderSidebar.swift */; };
 		DE588FF9DF66B5CC79A7C765 /* FeedScrollMemory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E19242B916273BA540306BE /* FeedScrollMemory.swift */; };
 		DF28CFD1AB004CC01ACB4E60 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2D181053022941A2CC9140CF /* Assets.xcassets */; };
 		DF7F578BC8987EA564A1CA27 /* ReaderStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11E87C3165D3F7126A449D9 /* ReaderStoreTests.swift */; };
@@ -236,17 +277,22 @@
 		E48E5C958FAC912565B61B46 /* TaxonomyCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D9C5E4E9256D73766E4E603 /* TaxonomyCache.swift */; };
 		E53D0FBCA378EA520B151192 /* MarkdownTopicDocumentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E552EF27AB305D0A6513DCD /* MarkdownTopicDocumentTests.swift */; };
 		E5DA739F9973A96F2EE9D9A1 /* AppearanceObservationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 544605F6F873C289884D48B5 /* AppearanceObservationView.swift */; };
+		E9389B82747692A8F2A434CA /* IPadReaderUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45D96B5B365841B516D429CF /* IPadReaderUITests.swift */; };
 		EB34EB45F37377B0186C7166 /* ForumIndexLogo.swift in Sources */ = {isa = PBXBuildFile; fileRef = C96BFB8DB119C40C9E87A77A /* ForumIndexLogo.swift */; };
 		EB431C48A9B1DC2737A06E71 /* ForumIndexCore_iOS.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 2238C3D4B9D10843F0E8E608 /* ForumIndexCore_iOS.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		EB8FABE8EA9E289B3001A96C /* ReaderTypographyModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9405BB71BE679EF85BAE3E4 /* ReaderTypographyModifier.swift */; };
 		EC5C5E3DB42DB491169684CB /* MacMarkdownScrollAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D71E9B153385F8CF9B53261 /* MacMarkdownScrollAction.swift */; };
 		ECDD33DC66CDE492E3779E5B /* BookmarkReaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36760FA353A8F81C93378C1F /* BookmarkReaderView.swift */; };
+		ED69AF2C4343CD24FFB13071 /* IPadTopicDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E35A8A97EB9C73AF58D840EF /* IPadTopicDetailView.swift */; };
 		ED8ADD4DC15E59FC7AF8F0B6 /* TopicTitleVisibilityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE711A1D6817920835D08F0B /* TopicTitleVisibilityTests.swift */; };
 		EDD9FE44492E7C2D1C04C75A /* TopicAboutRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E6984C8D1C7ACD266524750 /* TopicAboutRoute.swift */; };
+		EE4129F1059C5038886D135C /* BookmarkStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77850601AAC9C9F3144C260D /* BookmarkStore.swift */; };
+		EFF65B5872F57A15D9D2CD07 /* BookmarksSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7FFD90F5836EFAF1B34886C /* BookmarksSheet.swift */; };
 		F0057A9D285A5B49D94F04DC /* ReaderStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11E87C3165D3F7126A449D9 /* ReaderStoreTests.swift */; };
 		F016E88ED199BF594BC8864F /* ReaderParagraphStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = C90C2CEF613DACBE97CE6A09 /* ReaderParagraphStyle.swift */; };
 		F020EAAAD3E958DBBE824CD2 /* ForumIconTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 514C2F18407BD3211E6D8177 /* ForumIconTests.swift */; };
 		F0F708BD7EC57B2A89FF0B90 /* TopicDetailSessionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC42BD5D7366C55EFB62F6D0 /* TopicDetailSessionTests.swift */; };
+		F11B47CF46090E7E775D6C63 /* FeedFailureBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1DB87B30ECD2B958075DD1A /* FeedFailureBanner.swift */; };
 		F25912EDA1EC2A57592EB811 /* AppAppearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = A01A6CD10B2565C76E57CC81 /* AppAppearance.swift */; };
 		F2BDDEBD086FDE28D1CB7285 /* TopicDetailRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FC5AD7E77A26B0221AB772F /* TopicDetailRoute.swift */; };
 		F2D82C6243729E6E466A11A2 /* ForumDetailEnvelope.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBF6B037C8D8608DB4A4CCEC /* ForumDetailEnvelope.swift */; };
@@ -361,8 +407,10 @@
 		00B98291C38EA25A466B5667 /* MarkdownOnebox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownOnebox.swift; sourceTree = "<group>"; };
 		01CB65B6744EC45D65FBB78F /* ReaderHeadingStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReaderHeadingStyle.swift; sourceTree = "<group>"; };
 		03986F66535F298B608B6668 /* TopicThematicBreakStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopicThematicBreakStyle.swift; sourceTree = "<group>"; };
+		09A3C6675F2A9F103A601851 /* WebPageSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebPageSheet.swift; sourceTree = "<group>"; };
 		0A4206524D8DFF44CAC09BBE /* DailyIndexStatsCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyIndexStatsCache.swift; sourceTree = "<group>"; };
 		0DE9C7AA05FB36B12DB5B60F /* HiddenBarPopGestureDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HiddenBarPopGestureDelegate.swift; sourceTree = "<group>"; };
+		0F2E07AA0E677B00D8D5158E /* CachedRemoteImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CachedRemoteImage.swift; sourceTree = "<group>"; };
 		114E3C686B42534D121667B6 /* BookmarkTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookmarkTests.swift; sourceTree = "<group>"; };
 		12725ADED2B874368E3A740F /* SubjectPager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubjectPager.swift; sourceTree = "<group>"; };
 		12B2144A5D03C7C3303919C6 /* MacTopicStarAction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacTopicStarAction.swift; sourceTree = "<group>"; };
@@ -371,25 +419,31 @@
 		155A6D2F46EB9B107178352F /* MarkdownPreviewPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownPreviewPage.swift; sourceTree = "<group>"; };
 		182CCCDB8E926C0C780484AC /* BookmarkNavigationUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookmarkNavigationUITests.swift; sourceTree = "<group>"; };
 		18E2045D3CFD680F1E4E5CD4 /* TopicResumeClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopicResumeClient.swift; sourceTree = "<group>"; };
+		198762C77403D198800B8B2D /* SignalEnrollmentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignalEnrollmentView.swift; sourceTree = "<group>"; };
 		1B374FDCD0DF25CB091639EF /* MacReaderSidebar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacReaderSidebar.swift; sourceTree = "<group>"; };
 		1C252CB7F442830C4ED07F1F /* TopicReadMarker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopicReadMarker.swift; sourceTree = "<group>"; };
 		1E552EF27AB305D0A6513DCD /* MarkdownTopicDocumentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownTopicDocumentTests.swift; sourceTree = "<group>"; };
+		1EA319EDFE2DF9F59DC5959E /* SubjectSelectionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubjectSelectionStore.swift; sourceTree = "<group>"; };
 		1FC5AD7E77A26B0221AB772F /* TopicDetailRoute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopicDetailRoute.swift; sourceTree = "<group>"; };
 		20F3EBDBC1DE8BF2C75B0D0F /* DeviceIdentity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceIdentity.swift; sourceTree = "<group>"; };
-		2238C3D4B9D10843F0E8E608 /* ForumIndexCore_iOS.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; name = ForumIndexCore_iOS.framework; path = ForumIndexCore.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		2238C3D4B9D10843F0E8E608 /* ForumIndexCore_iOS.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = ForumIndexCore_iOS.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		233628AE3EC3CA37195ED2E1 /* ISO8601DateParsing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ISO8601DateParsing.swift; sourceTree = "<group>"; };
 		234E40CC75EA67A5C5BF5266 /* MacTopicDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacTopicDetailView.swift; sourceTree = "<group>"; };
 		2796E79BC7A6FC8E7BAA5A1E /* TopicMarkdownTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopicMarkdownTests.swift; sourceTree = "<group>"; };
-		2A97A983A23BEF2DDD54311E /* TopicMarkdownSegments.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopicMarkdownSegments.swift; sourceTree = "<group>"; };
+		28C75BBFD2F64849AEFD5683 /* DefaultsObservation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefaultsObservation.swift; sourceTree = "<group>"; };
+		2ACA9C37D7B1401D09B1B88F /* FeedColumnView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedColumnView.swift; sourceTree = "<group>"; };
 		2B368CC8D416220C1D25FBBC /* BookmarkResumeUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookmarkResumeUITests.swift; sourceTree = "<group>"; };
 		2BE55E7AF0E0016DE8F6503C /* TopicHostingController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopicHostingController.swift; sourceTree = "<group>"; };
 		2D181053022941A2CC9140CF /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		31F07554A411893AD55D1241 /* ReaderTypographyUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReaderTypographyUITests.swift; sourceTree = "<group>"; };
 		349F93395C2E0AD0A6385D19 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		360D5E450B77FABECD22A749 /* BoundedImageAttachmentLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoundedImageAttachmentLoader.swift; sourceTree = "<group>"; };
 		36760FA353A8F81C93378C1F /* BookmarkReaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookmarkReaderView.swift; sourceTree = "<group>"; };
 		39BDAFD989E3B484407AB861 /* TopicImageMarkdownParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopicImageMarkdownParser.swift; sourceTree = "<group>"; };
 		3D07D37F6F0F84F67825A82C /* MacReaderCommands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacReaderCommands.swift; sourceTree = "<group>"; };
 		42160F85EDE7431F4F986179 /* SystemAppearanceObserver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemAppearanceObserver.swift; sourceTree = "<group>"; };
 		44379A26142197E718791B68 /* DailyIndexStatsCacheTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyIndexStatsCacheTests.swift; sourceTree = "<group>"; };
+		45D96B5B365841B516D429CF /* IPadReaderUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IPadReaderUITests.swift; sourceTree = "<group>"; };
 		466242596B272F580786D1A9 /* MarkdownTopicReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownTopicReader.swift; sourceTree = "<group>"; };
 		4914B7EF888983D0FE03AB42 /* TopicTitleElement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopicTitleElement.swift; sourceTree = "<group>"; };
 		4A0F777ABB60F067751B6207 /* TopicPager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopicPager.swift; sourceTree = "<group>"; };
@@ -400,7 +454,9 @@
 		4DEF7829B3D7839A76864739 /* TopicOneboxView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopicOneboxView.swift; sourceTree = "<group>"; };
 		4E6984C8D1C7ACD266524750 /* TopicAboutRoute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopicAboutRoute.swift; sourceTree = "<group>"; };
 		4F88ABF090D4FB6782AD0221 /* SignalStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignalStore.swift; sourceTree = "<group>"; };
+		501071895B8BB8159A215944 /* IPadReaderCommandBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IPadReaderCommandBridge.swift; sourceTree = "<group>"; };
 		514C2F18407BD3211E6D8177 /* ForumIconTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForumIconTests.swift; sourceTree = "<group>"; };
+		534116F9C26D984940DD820D /* CachedImageLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CachedImageLoader.swift; sourceTree = "<group>"; };
 		544605F6F873C289884D48B5 /* AppearanceObservationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppearanceObservationView.swift; sourceTree = "<group>"; };
 		562DDB39B7341DFB448CB0DF /* TopicPagination.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopicPagination.swift; sourceTree = "<group>"; };
 		5A32341D82CDA241A0F67E4B /* WebHeaderStylePreference.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebHeaderStylePreference.swift; sourceTree = "<group>"; };
@@ -414,17 +470,20 @@
 		651B7ABEAFED65E31747C4BA /* WebHeaderColorObserver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebHeaderColorObserver.swift; sourceTree = "<group>"; };
 		6522DA1098892FA1D67FE006 /* SignalStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignalStoreTests.swift; sourceTree = "<group>"; };
 		6619F67959B50C286D26D3F3 /* MarkdownPreviewUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownPreviewUITests.swift; sourceTree = "<group>"; };
+		665B0491D731C4BD49B5501D /* OpenedTopicsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenedTopicsStore.swift; sourceTree = "<group>"; };
 		69E585E59271007FF5C229A1 /* DiscoveredFeed.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoveredFeed.swift; sourceTree = "<group>"; };
 		6A4D0E084501F445B2340C2E /* BookmarkTrackingNote.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookmarkTrackingNote.swift; sourceTree = "<group>"; };
 		6ABC7CF307A565D5A2900011 /* MacReaderUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacReaderUITests.swift; sourceTree = "<group>"; };
+		6B694D01D169E2264478900D /* IPadReaderSidebar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IPadReaderSidebar.swift; sourceTree = "<group>"; };
 		6BD299CE9AA74C44A7C62453 /* FeedScrollRestorer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedScrollRestorer.swift; sourceTree = "<group>"; };
 		6C9254D15F35B235305E193E /* TopicMarkdownClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopicMarkdownClient.swift; sourceTree = "<group>"; };
 		6D71E9B153385F8CF9B53261 /* MacMarkdownScrollAction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacMarkdownScrollAction.swift; sourceTree = "<group>"; };
-		6FEBB4F9AD39E8D512E38383 /* ForumIndexAppUITests_iOS.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ForumIndexAppUITests_iOS.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		6FEBB4F9AD39E8D512E38383 /* ForumIndexAppUITests_iOS.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = ForumIndexAppUITests_iOS.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		70A8961BE6AA77EE63A167D5 /* SwipeNavigationUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwipeNavigationUITests.swift; sourceTree = "<group>"; };
 		73FC34145BD9084A67BDEA58 /* PostRelativeDate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostRelativeDate.swift; sourceTree = "<group>"; };
-		7429D41CF6EA6984A00329BE /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		7429D41CF6EA6984A00329BE /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		75D9650518D850053425EC2B /* ForumIndexCoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForumIndexCoreTests.swift; sourceTree = "<group>"; };
+		77850601AAC9C9F3144C260D /* BookmarkStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookmarkStore.swift; sourceTree = "<group>"; };
 		7B8DFE1E13E34068138C549E /* Fixtures */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Fixtures; path = Tests/ForumIndexAppUITests/Fixtures; sourceTree = SOURCE_ROOT; };
 		7E19242B916273BA540306BE /* FeedScrollMemory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedScrollMemory.swift; sourceTree = "<group>"; };
 		7FA0FB67DCDAF5BA38E73D9D /* TopicImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopicImage.swift; sourceTree = "<group>"; };
@@ -433,6 +492,7 @@
 		81C41D3B8E1FB2CA2D7706EC /* APIModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIModels.swift; sourceTree = "<group>"; };
 		858634EB1543AA80663AA771 /* MarkdownOneboxTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownOneboxTests.swift; sourceTree = "<group>"; };
 		868232A97876E960A5D724B4 /* ReaderStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReaderStore.swift; sourceTree = "<group>"; };
+		873EA5A457A15EAF43755DA6 /* TopicRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopicRow.swift; sourceTree = "<group>"; };
 		8A6B34256A3E328DD3C960B3 /* ForumDetail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForumDetail.swift; sourceTree = "<group>"; };
 		9045F272A09C793C35C2E163 /* AppStoreScreenshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStoreScreenshotTests.swift; sourceTree = "<group>"; };
 		944C3152CD97345CAB8B34BA /* MacMarkdownPageKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacMarkdownPageKeys.swift; sourceTree = "<group>"; };
@@ -451,26 +511,32 @@
 		A2B9C006024855E496A6513B /* TopicMarkdownContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopicMarkdownContent.swift; sourceTree = "<group>"; };
 		A3796C52E2E57990E366FA7F /* ReaderTypography.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReaderTypography.swift; sourceTree = "<group>"; };
 		A788CD5D6BCE0C707A1BF357 /* TopicReaderFooter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopicReaderFooter.swift; sourceTree = "<group>"; };
+		A7FFD90F5836EFAF1B34886C /* BookmarksSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookmarksSheet.swift; sourceTree = "<group>"; };
 		A8981EBF1CBE7EC078D3BF68 /* ansible.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = ansible.md; sourceTree = "<group>"; };
 		A8B08C02A2B65A130CAF254A /* ForumIndexCoreTests_macOS.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ForumIndexCoreTests_macOS.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		AD828BBBB6810E915BC06D9F /* FeedScrollReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedScrollReader.swift; sourceTree = "<group>"; };
 		AD84391013B3E668F3F6F6B8 /* SubjectSelection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubjectSelection.swift; sourceTree = "<group>"; };
 		ADC6C894622EC0BF380CDE7F /* MacKeyboardShortcutsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacKeyboardShortcutsView.swift; sourceTree = "<group>"; };
 		B11E87C3165D3F7126A449D9 /* ReaderStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReaderStoreTests.swift; sourceTree = "<group>"; };
-		B4F9CB8888240D501DA7524B /* ForumIndexApp_iOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; name = ForumIndexApp_iOS.app; path = ForumIndex.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B4F9CB8888240D501DA7524B /* ForumIndexApp_iOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ForumIndexApp_iOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		BC87FF35C1FE0B3CF0D17BC0 /* SettingsSegmentedPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsSegmentedPicker.swift; sourceTree = "<group>"; };
 		BD525F4F301548F68A8717CB /* FeedbackView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackView.swift; sourceTree = "<group>"; };
 		BED0BB790BE80FCE1F6445FE /* WebViewportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebViewportView.swift; sourceTree = "<group>"; };
 		C16E32CA35F9A0AC05794C16 /* FeedScrollProbeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedScrollProbeView.swift; sourceTree = "<group>"; };
+		C1DB87B30ECD2B958075DD1A /* FeedFailureBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedFailureBanner.swift; sourceTree = "<group>"; };
 		C355354A58F95EFA9313F43E /* TopicPostView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopicPostView.swift; sourceTree = "<group>"; };
 		C386463E4BEF12981677537D /* TopicTableStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopicTableStyle.swift; sourceTree = "<group>"; };
+		C497BB1919106A92711A0D16 /* MacBookmarksList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacBookmarksList.swift; sourceTree = "<group>"; };
 		C4BB630A67B16CC858D0F788 /* TopicPagingController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopicPagingController.swift; sourceTree = "<group>"; };
 		C90C2CEF613DACBE97CE6A09 /* ReaderParagraphStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReaderParagraphStyle.swift; sourceTree = "<group>"; };
 		C935D471C794B2F281A6E76E /* BookmarkResumeUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookmarkResumeUITests.swift; sourceTree = "<group>"; };
 		C96BFB8DB119C40C9E87A77A /* ForumIndexLogo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForumIndexLogo.swift; sourceTree = "<group>"; };
+		CBAEE77E9D59D5ACFFE7B7BA /* ForumDetailCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForumDetailCache.swift; sourceTree = "<group>"; };
 		CD7B7566816FF96F24999075 /* nvidia.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = nvidia.md; sourceTree = "<group>"; };
 		D1B03C7EA49F9741F08A5086 /* FeedCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedCatalog.swift; sourceTree = "<group>"; };
+		D26605355FE56620A811011C /* IPadBookmarksList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IPadBookmarksList.swift; sourceTree = "<group>"; };
 		D6A88F5060757291A03731B3 /* APIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClient.swift; sourceTree = "<group>"; };
+		D737329B3ECCEBC9CB97D0DE /* ForumIcon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForumIcon.swift; sourceTree = "<group>"; };
 		D7B21AA89C13545AD4E15FBD /* TopicResumeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopicResumeTests.swift; sourceTree = "<group>"; };
 		D870054DCF01FCD4C8FFCA76 /* MacReaderNavigationActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacReaderNavigationActions.swift; sourceTree = "<group>"; };
 		D8ADD2AD9C68E1BC9287CBEB /* MarkdownLinkedImages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownLinkedImages.swift; sourceTree = "<group>"; };
@@ -481,9 +547,12 @@
 		DD528BDB84D1B63E07648315 /* MarkdownPost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownPost.swift; sourceTree = "<group>"; };
 		DDAFDC215C0F149D683F1161 /* WebPagePreloader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebPagePreloader.swift; sourceTree = "<group>"; };
 		DDB3DD2292C40A179F335EEF /* TopicAuthorByline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopicAuthorByline.swift; sourceTree = "<group>"; };
+		DE02D02BFEAD892C25F70AE4 /* SubjectPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubjectPickerView.swift; sourceTree = "<group>"; };
 		E0262E2B23CC3F141813D34F /* MarkdownTopicReaderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownTopicReaderTests.swift; sourceTree = "<group>"; };
-		E2A5FA4922C0D7CA91F4C6EB /* ForumIndexApp_macOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; name = ForumIndexApp_macOS.app; path = ForumIndex.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		EB48F9B8977821EACAF602DB /* ForumIndexCore_macOS.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; name = ForumIndexCore_macOS.framework; path = ForumIndexCore.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		E0F5048EE2760FDCB59473F8 /* TopicListSkeleton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopicListSkeleton.swift; sourceTree = "<group>"; };
+		E2A5FA4922C0D7CA91F4C6EB /* ForumIndexApp_macOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ForumIndexApp_macOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E35A8A97EB9C73AF58D840EF /* IPadTopicDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IPadTopicDetailView.swift; sourceTree = "<group>"; };
+		EB48F9B8977821EACAF602DB /* ForumIndexCore_macOS.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = ForumIndexCore_macOS.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		EC4CA188C7871CC07DA4E05D /* TopicBlockQuoteStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopicBlockQuoteStyle.swift; sourceTree = "<group>"; };
 		EFA565DB8DF4CBD46C17F5AE /* TopicDetailSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopicDetailSession.swift; sourceTree = "<group>"; };
 		EFD797C4899150D806CF19F0 /* MarkdownTopicPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownTopicPreview.swift; sourceTree = "<group>"; };
@@ -493,6 +562,7 @@
 		F67A1AA14F34ACBEB0544D8A /* TopicImageLightbox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopicImageLightbox.swift; sourceTree = "<group>"; };
 		FBF6B037C8D8608DB4A4CCEC /* ForumDetailEnvelope.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForumDetailEnvelope.swift; sourceTree = "<group>"; };
 		FC134986774C28F2C2AD2EBE /* TopicNavigationUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopicNavigationUITests.swift; sourceTree = "<group>"; };
+		FCA16836C17E982661206774 /* MacAppStoreScreenshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacAppStoreScreenshotTests.swift; sourceTree = "<group>"; };
 		FD69D838057242CED2E9D972 /* TopicAboutSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopicAboutSheet.swift; sourceTree = "<group>"; };
 		FDCFEF89DBC906269D0FD744 /* ForumOverview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForumOverview.swift; sourceTree = "<group>"; };
 		FE711A1D6817920835D08F0B /* TopicTitleVisibilityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopicTitleVisibilityTests.swift; sourceTree = "<group>"; };
@@ -567,6 +637,7 @@
 				9045F272A09C793C35C2E163 /* AppStoreScreenshotTests.swift */,
 				182CCCDB8E926C0C780484AC /* BookmarkNavigationUITests.swift */,
 				C935D471C794B2F281A6E76E /* BookmarkResumeUITests.swift */,
+				45D96B5B365841B516D429CF /* IPadReaderUITests.swift */,
 				6619F67959B50C286D26D3F3 /* MarkdownPreviewUITests.swift */,
 				5A4CB7811A49395B9ED00167 /* ReaderTypographyUITests.swift */,
 				70A8961BE6AA77EE63A167D5 /* SwipeNavigationUITests.swift */,
@@ -607,8 +678,10 @@
 				A18750024688492C0941AECD /* FeedbackSubmission.swift */,
 				D1B03C7EA49F9741F08A5086 /* FeedCatalog.swift */,
 				8A6B34256A3E328DD3C960B3 /* ForumDetail.swift */,
+				CBAEE77E9D59D5ACFFE7B7BA /* ForumDetailCache.swift */,
 				FBF6B037C8D8608DB4A4CCEC /* ForumDetailEnvelope.swift */,
 				A1C8F02EFEE59DAF80DA3B9A /* ForumIndexCore.swift */,
+				233628AE3EC3CA37195ED2E1 /* ISO8601DateParsing.swift */,
 				D8ADD2AD9C68E1BC9287CBEB /* MarkdownLinkedImages.swift */,
 				00B98291C38EA25A466B5667 /* MarkdownOnebox.swift */,
 				DD528BDB84D1B63E07648315 /* MarkdownPost.swift */,
@@ -639,21 +712,35 @@
 				2D181053022941A2CC9140CF /* Assets.xcassets */,
 				DC7A12F31DA370F7BDF6DF1E /* BookmarkIcon.swift */,
 				36760FA353A8F81C93378C1F /* BookmarkReaderView.swift */,
+				A7FFD90F5836EFAF1B34886C /* BookmarksSheet.swift */,
+				77850601AAC9C9F3144C260D /* BookmarkStore.swift */,
 				6A4D0E084501F445B2340C2E /* BookmarkTrackingNote.swift */,
+				360D5E450B77FABECD22A749 /* BoundedImageAttachmentLoader.swift */,
+				534116F9C26D984940DD820D /* CachedImageLoader.swift */,
+				0F2E07AA0E677B00D8D5158E /* CachedRemoteImage.swift */,
 				349F93395C2E0AD0A6385D19 /* ContentView.swift */,
+				28C75BBFD2F64849AEFD5683 /* DefaultsObservation.swift */,
 				20F3EBDBC1DE8BF2C75B0D0F /* DeviceIdentity.swift */,
 				9D9C905896546FE314A91B61 /* EdgeRespectingPagingScrollView.swift */,
 				9FE5FCE86BEABC4940E72C7F /* ExternalSignalLinks.swift */,
 				BD525F4F301548F68A8717CB /* FeedbackView.swift */,
+				2ACA9C37D7B1401D09B1B88F /* FeedColumnView.swift */,
+				C1DB87B30ECD2B958075DD1A /* FeedFailureBanner.swift */,
 				7E19242B916273BA540306BE /* FeedScrollMemory.swift */,
 				99C246EE8D35E39B46A466C8 /* FeedScrollProbe.swift */,
 				C16E32CA35F9A0AC05794C16 /* FeedScrollProbeView.swift */,
 				AD828BBBB6810E915BC06D9F /* FeedScrollReader.swift */,
 				6BD299CE9AA74C44A7C62453 /* FeedScrollRestorer.swift */,
+				D737329B3ECCEBC9CB97D0DE /* ForumIcon.swift */,
 				80BD2A59475064257A05FE47 /* ForumIndexApp.swift */,
 				C96BFB8DB119C40C9E87A77A /* ForumIndexLogo.swift */,
 				FDCFEF89DBC906269D0FD744 /* ForumOverview.swift */,
 				0DE9C7AA05FB36B12DB5B60F /* HiddenBarPopGestureDelegate.swift */,
+				D26605355FE56620A811011C /* IPadBookmarksList.swift */,
+				501071895B8BB8159A215944 /* IPadReaderCommandBridge.swift */,
+				6B694D01D169E2264478900D /* IPadReaderSidebar.swift */,
+				E35A8A97EB9C73AF58D840EF /* IPadTopicDetailView.swift */,
+				C497BB1919106A92711A0D16 /* MacBookmarksList.swift */,
 				ADC6C894622EC0BF380CDE7F /* MacKeyboardShortcutsView.swift */,
 				944C3152CD97345CAB8B34BA /* MacMarkdownPageKeys.swift */,
 				6D71E9B153385F8CF9B53261 /* MacMarkdownScrollAction.swift */,
@@ -664,13 +751,17 @@
 				12B2144A5D03C7C3303919C6 /* MacTopicStarAction.swift */,
 				155A6D2F46EB9B107178352F /* MarkdownPreviewPage.swift */,
 				EFD797C4899150D806CF19F0 /* MarkdownTopicPreview.swift */,
+				665B0491D731C4BD49B5501D /* OpenedTopicsStore.swift */,
 				01CB65B6744EC45D65FBB78F /* ReaderHeadingStyle.swift */,
 				C90C2CEF613DACBE97CE6A09 /* ReaderParagraphStyle.swift */,
 				9D14BC6CC9C35416DDCCBC5B /* ReaderSceneModel.swift */,
 				A3796C52E2E57990E366FA7F /* ReaderTypography.swift */,
 				D9405BB71BE679EF85BAE3E4 /* ReaderTypographyModifier.swift */,
 				BC87FF35C1FE0B3CF0D17BC0 /* SettingsSegmentedPicker.swift */,
+				198762C77403D198800B8B2D /* SignalEnrollmentView.swift */,
 				12725ADED2B874368E3A740F /* SubjectPager.swift */,
+				DE02D02BFEAD892C25F70AE4 /* SubjectPickerView.swift */,
+				1EA319EDFE2DF9F59DC5959E /* SubjectSelectionStore.swift */,
 				42160F85EDE7431F4F986179 /* SystemAppearanceObserver.swift */,
 				4E6984C8D1C7ACD266524750 /* TopicAboutRoute.swift */,
 				FD69D838057242CED2E9D972 /* TopicAboutSheet.swift */,
@@ -684,8 +775,8 @@
 				7FA0FB67DCDAF5BA38E73D9D /* TopicImage.swift */,
 				F67A1AA14F34ACBEB0544D8A /* TopicImageLightbox.swift */,
 				39BDAFD989E3B484407AB861 /* TopicImageMarkdownParser.swift */,
+				E0F5048EE2760FDCB59473F8 /* TopicListSkeleton.swift */,
 				A2B9C006024855E496A6513B /* TopicMarkdownContent.swift */,
-				2A97A983A23BEF2DDD54311E /* TopicMarkdownSegments.swift */,
 				4DEF7829B3D7839A76864739 /* TopicOneboxView.swift */,
 				4A0F777ABB60F067751B6207 /* TopicPager.swift */,
 				4D59C528A46DC54E60372312 /* TopicPaginationRequest.swift */,
@@ -694,6 +785,7 @@
 				625D6A23BD76EB5055B97560 /* TopicPreviewActions.swift */,
 				A788CD5D6BCE0C707A1BF357 /* TopicReaderFooter.swift */,
 				1C252CB7F442830C4ED07F1F /* TopicReadMarker.swift */,
+				873EA5A457A15EAF43755DA6 /* TopicRow.swift */,
 				9C259D74172F1F8872B4B612 /* TopicTableCellStyle.swift */,
 				C386463E4BEF12981677537D /* TopicTableStyle.swift */,
 				03986F66535F298B608B6668 /* TopicThematicBreakStyle.swift */,
@@ -701,6 +793,7 @@
 				651B7ABEAFED65E31747C4BA /* WebHeaderColorObserver.swift */,
 				5A32341D82CDA241A0F67E4B /* WebHeaderStylePreference.swift */,
 				DDAFDC215C0F149D683F1161 /* WebPagePreloader.swift */,
+				09A3C6675F2A9F103A601851 /* WebPageSheet.swift */,
 				BED0BB790BE80FCE1F6445FE /* WebViewportView.swift */,
 			);
 			name = ForumIndexApp;
@@ -711,6 +804,7 @@
 			isa = PBXGroup;
 			children = (
 				2B368CC8D416220C1D25FBBC /* BookmarkResumeUITests.swift */,
+				FCA16836C17E982661206774 /* MacAppStoreScreenshotTests.swift */,
 				6ABC7CF307A565D5A2900011 /* MacReaderUITests.swift */,
 				31F07554A411893AD55D1241 /* ReaderTypographyUITests.swift */,
 				16EB0721166F792EDE123F1D /* Fixtures */,
@@ -992,7 +1086,6 @@
 				};
 			};
 			buildConfigurationList = CA96ECA4CD8BFA724CD79CBD /* Build configuration list for PBXProject "ForumIndex" */;
-			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -1004,6 +1097,7 @@
 			packageReferences = (
 				B8F54293F783634F9F539CA2 /* XCLocalSwiftPackageReference "Vendor/Textual" */,
 			);
+			preferredProjectObjectVersion = 77;
 			productRefGroup = A10F6ABEF044BFB8E9775EBE /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -1074,8 +1168,10 @@
 				136FD030D7FB44BFF3E4FCEA /* FeedCatalog.swift in Sources */,
 				29FC63E344731C89AA3647E2 /* FeedbackSubmission.swift in Sources */,
 				A836B71D02A2355422A44A93 /* ForumDetail.swift in Sources */,
+				6EEFB03EAF3C3363D63529EB /* ForumDetailCache.swift in Sources */,
 				F2D82C6243729E6E466A11A2 /* ForumDetailEnvelope.swift in Sources */,
 				59F75C01EEC11BE119AD4242 /* ForumIndexCore.swift in Sources */,
+				720620B16E4AE314D9482753 /* ISO8601DateParsing.swift in Sources */,
 				A7BC1936E4E9433CC2E98A6A /* MarkdownLinkedImages.swift in Sources */,
 				39AE9D9FD174983FF01CC79D /* MarkdownOnebox.swift in Sources */,
 				26D7C322CBA371FB0E89D546 /* MarkdownPost.swift in Sources */,
@@ -1103,6 +1199,7 @@
 				14598659D511D5986DE86A4C /* AppStoreScreenshotTests.swift in Sources */,
 				C2FD0ED84FC91B04D0C30888 /* BookmarkNavigationUITests.swift in Sources */,
 				767D0B743268A75E0F1906FD /* BookmarkResumeUITests.swift in Sources */,
+				E9389B82747692A8F2A434CA /* IPadReaderUITests.swift in Sources */,
 				FE49B1B275D03B48F3F83892 /* MarkdownPreviewUITests.swift in Sources */,
 				16F8C04B9E06F3A6B0EA357E /* ReaderTypographyUITests.swift in Sources */,
 				95ED5B0EEAD586ED687C0FFE /* SwipeNavigationUITests.swift in Sources */,
@@ -1118,21 +1215,35 @@
 				E5DA739F9973A96F2EE9D9A1 /* AppearanceObservationView.swift in Sources */,
 				F965302B29785B60CBD0E550 /* BookmarkIcon.swift in Sources */,
 				FA0C3C4D1F8CCFCCAF5D3574 /* BookmarkReaderView.swift in Sources */,
+				EE4129F1059C5038886D135C /* BookmarkStore.swift in Sources */,
 				56AD1DF997C23DAEAE7F35DC /* BookmarkTrackingNote.swift in Sources */,
+				EFF65B5872F57A15D9D2CD07 /* BookmarksSheet.swift in Sources */,
+				A0ECAE27C97B17FF5B0EC2AD /* BoundedImageAttachmentLoader.swift in Sources */,
+				DBC495422849919CD138BCAE /* CachedImageLoader.swift in Sources */,
+				27707EC3D09973D66F1A8E0F /* CachedRemoteImage.swift in Sources */,
 				B72069E4FBE3C0E667FDC405 /* ContentView.swift in Sources */,
+				DB15815B61AA845C163F0037 /* DefaultsObservation.swift in Sources */,
 				D9A6442D466E70C0F2A2ADAC /* DeviceIdentity.swift in Sources */,
 				047E246872E4A66BCBBEE661 /* EdgeRespectingPagingScrollView.swift in Sources */,
 				D33BFABDD5B4484F975A0B6E /* ExternalSignalLinks.swift in Sources */,
+				39C6E9BF6BC965E7B8F948E2 /* FeedColumnView.swift in Sources */,
+				2449D15781D1B0AB2B37E9CA /* FeedFailureBanner.swift in Sources */,
 				DE588FF9DF66B5CC79A7C765 /* FeedScrollMemory.swift in Sources */,
 				A0FA10B4F6D35018A89F889C /* FeedScrollProbe.swift in Sources */,
 				0EFA6AC3FA1968D365929897 /* FeedScrollProbeView.swift in Sources */,
 				3A013FFE137ED6429538A7F3 /* FeedScrollReader.swift in Sources */,
 				B627132E5203A5876F4BE3B4 /* FeedScrollRestorer.swift in Sources */,
 				0469CB26F7AF42E72CF53143 /* FeedbackView.swift in Sources */,
+				B03981F319F943D82FC30897 /* ForumIcon.swift in Sources */,
 				6E556278D1E33FBEF5FDFE0A /* ForumIndexApp.swift in Sources */,
 				EB34EB45F37377B0186C7166 /* ForumIndexLogo.swift in Sources */,
 				E1CEB0EF9D17F639B2BC03AC /* ForumOverview.swift in Sources */,
 				B25A0057BF2E98AEDC99E6C4 /* HiddenBarPopGestureDelegate.swift in Sources */,
+				717640A7C7347A307D3DE8CE /* IPadBookmarksList.swift in Sources */,
+				8D534733FAFBE597C0FDE378 /* IPadReaderCommandBridge.swift in Sources */,
+				3F38BC95B994DF7BFD999063 /* IPadReaderSidebar.swift in Sources */,
+				45A79199C300D8CFE56F9823 /* IPadTopicDetailView.swift in Sources */,
+				9DF19589BE37E9CF31BC7FE9 /* MacBookmarksList.swift in Sources */,
 				DA97B2966C290412B2403EB6 /* MacKeyboardShortcutsView.swift in Sources */,
 				9BE06EB74BD0A0AD06CB52BB /* MacMarkdownPageKeys.swift in Sources */,
 				EC5C5E3DB42DB491169684CB /* MacMarkdownScrollAction.swift in Sources */,
@@ -1143,13 +1254,17 @@
 				2DEB885EAC47EE7B7EFD9425 /* MacTopicStarAction.swift in Sources */,
 				A0B5F59C9080C045058985C2 /* MarkdownPreviewPage.swift in Sources */,
 				2FC21EEC01CA94163E940D9C /* MarkdownTopicPreview.swift in Sources */,
+				620A040856D56AE0BCFBF2E2 /* OpenedTopicsStore.swift in Sources */,
 				3ACE1753B42861064B3C3D3F /* ReaderHeadingStyle.swift in Sources */,
 				F016E88ED199BF594BC8864F /* ReaderParagraphStyle.swift in Sources */,
 				5A9E265FD5164F9766EDC147 /* ReaderSceneModel.swift in Sources */,
 				C531BEF02A16701180EA379A /* ReaderTypography.swift in Sources */,
 				EB8FABE8EA9E289B3001A96C /* ReaderTypographyModifier.swift in Sources */,
 				737888C7ED78820B8FA68545 /* SettingsSegmentedPicker.swift in Sources */,
+				2C79C485B40DEF284B8E0C5F /* SignalEnrollmentView.swift in Sources */,
 				33E0A9FEA025DA67A9EC204F /* SubjectPager.swift in Sources */,
+				08598D81CA8DFDC2E33371C6 /* SubjectPickerView.swift in Sources */,
+				5ED9F0D4B0A545EDDB63A67A /* SubjectSelectionStore.swift in Sources */,
 				4364D2B27DA6E0315837600B /* SystemAppearanceObserver.swift in Sources */,
 				1D833C495F183CE8D95F3BC6 /* TopicAboutRoute.swift in Sources */,
 				C6F2F708A1EBC15D30683DB0 /* TopicAboutSheet.swift in Sources */,
@@ -1163,8 +1278,8 @@
 				B0C36C0B2C8FA1E83CCCC978 /* TopicImage.swift in Sources */,
 				7EE4535DABA490164DDD5499 /* TopicImageLightbox.swift in Sources */,
 				C89F922C5AEC80E3F9679139 /* TopicImageMarkdownParser.swift in Sources */,
+				689D492A234A2514DB6FD459 /* TopicListSkeleton.swift in Sources */,
 				B479898375BAB1D1133388DA /* TopicMarkdownContent.swift in Sources */,
-				B9005B9523F098C1E92D7EFC /* TopicMarkdownSegments.swift in Sources */,
 				59AA2730127FF5A56A703594 /* TopicOneboxView.swift in Sources */,
 				D0B7DD0948A3A8438F14119A /* TopicPager.swift in Sources */,
 				86DE9C211040E583D4424C2A /* TopicPaginationRequest.swift in Sources */,
@@ -1173,6 +1288,7 @@
 				CF832C9E36A16EEA01212AED /* TopicPreviewActions.swift in Sources */,
 				67D2B67F81C0913F5B5895F9 /* TopicReadMarker.swift in Sources */,
 				61113220F81CA6A97B8F055E /* TopicReaderFooter.swift in Sources */,
+				A6138FE11ED92E782B1A584A /* TopicRow.swift in Sources */,
 				559C291F1EDBE1BD2036133B /* TopicTableCellStyle.swift in Sources */,
 				4AE6201B3D57BB1193680F90 /* TopicTableStyle.swift in Sources */,
 				8CB6573FE2BF2C20EA5B9771 /* TopicThematicBreakStyle.swift in Sources */,
@@ -1180,6 +1296,7 @@
 				A27EB5B5B3D6312AF4C4A1CD /* WebHeaderColorObserver.swift in Sources */,
 				3A311010D0B28F5A41E2F843 /* WebHeaderStylePreference.swift in Sources */,
 				CEBFF83F47BE8D4D7215705E /* WebPagePreloader.swift in Sources */,
+				A24B1CCD5C3039CBDFF2A9D6 /* WebPageSheet.swift in Sources */,
 				F647FAAFDB810DC0BE88B13B /* WebViewportView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1198,8 +1315,10 @@
 				9D208BBE0DDF6D3155312AB7 /* FeedCatalog.swift in Sources */,
 				34D43973000631D3119A480A /* FeedbackSubmission.swift in Sources */,
 				4BC68265E87CCDB9E0AAB510 /* ForumDetail.swift in Sources */,
+				265D5C0F83E8291F577ABF01 /* ForumDetailCache.swift in Sources */,
 				C650AF054F031CD8B3BD3A7F /* ForumDetailEnvelope.swift in Sources */,
 				A1B0BDD1AD0745DA80C66BC1 /* ForumIndexCore.swift in Sources */,
+				A2F0A64ABDDAE055D547C3AD /* ISO8601DateParsing.swift in Sources */,
 				DA1DA703AF8F899C2B57C7E4 /* MarkdownLinkedImages.swift in Sources */,
 				039275371089AB3365EAEE7A /* MarkdownOnebox.swift in Sources */,
 				95115B68DF0C220F3E0289EA /* MarkdownPost.swift in Sources */,
@@ -1228,21 +1347,35 @@
 				497368B5FC411C935C0F6E20 /* AppearanceObservationView.swift in Sources */,
 				D9BAED0BC7BFF4E204F79746 /* BookmarkIcon.swift in Sources */,
 				ECDD33DC66CDE492E3779E5B /* BookmarkReaderView.swift in Sources */,
+				0982387AA11D9CF46C95AA87 /* BookmarkStore.swift in Sources */,
 				AB7F0F26F5ADD7F812F0AC67 /* BookmarkTrackingNote.swift in Sources */,
+				6985199FFE3CC53E1A91440C /* BookmarksSheet.swift in Sources */,
+				B6C8187691F20D2A0D5AB092 /* BoundedImageAttachmentLoader.swift in Sources */,
+				0287D919F5C3150A2B29EDA6 /* CachedImageLoader.swift in Sources */,
+				341EAAC23F8F398922553C18 /* CachedRemoteImage.swift in Sources */,
 				F8CA92563B7F5F09027A6ADB /* ContentView.swift in Sources */,
+				3B26BCF4229FFD6F115BBAA5 /* DefaultsObservation.swift in Sources */,
 				82F86CC8604229F0857D82FB /* DeviceIdentity.swift in Sources */,
 				CB6B36D32CFA7C0BCAC471BD /* EdgeRespectingPagingScrollView.swift in Sources */,
 				E1D6BB1BE635CD5AE56155A2 /* ExternalSignalLinks.swift in Sources */,
+				8AF5C5D663E2CE2ABEEDE89B /* FeedColumnView.swift in Sources */,
+				F11B47CF46090E7E775D6C63 /* FeedFailureBanner.swift in Sources */,
 				1A0CF429D225E357A81A78FC /* FeedScrollMemory.swift in Sources */,
 				2A24861F6CF47C77D1B938AC /* FeedScrollProbe.swift in Sources */,
 				A2A76E5B0B7D48081CFC2795 /* FeedScrollProbeView.swift in Sources */,
 				F462F9CD352123688ACF86EC /* FeedScrollReader.swift in Sources */,
 				C59A1657717B7F97570AE813 /* FeedScrollRestorer.swift in Sources */,
 				373BCD2B70A2EB532112E6FE /* FeedbackView.swift in Sources */,
+				6B17505DD4E51426B08EDC78 /* ForumIcon.swift in Sources */,
 				53F6B962E077F3DC6B8C1087 /* ForumIndexApp.swift in Sources */,
 				7D3645F027333AB6C5E453B5 /* ForumIndexLogo.swift in Sources */,
 				46AA1AB75AE7C5F2E6D336B6 /* ForumOverview.swift in Sources */,
 				658E0AC84A8303DC0924B14D /* HiddenBarPopGestureDelegate.swift in Sources */,
+				8DC2FEFCAF612C2D661E2646 /* IPadBookmarksList.swift in Sources */,
+				9E557BF64F87FF95852CF0AB /* IPadReaderCommandBridge.swift in Sources */,
+				DBDEBE4932DB873A289D65A6 /* IPadReaderSidebar.swift in Sources */,
+				ED69AF2C4343CD24FFB13071 /* IPadTopicDetailView.swift in Sources */,
+				2F66320215CFECB47A288079 /* MacBookmarksList.swift in Sources */,
 				7E74D7AC3D74E5B2508DCE6F /* MacKeyboardShortcutsView.swift in Sources */,
 				D3AC1E483A6514EEEC9C69BB /* MacMarkdownPageKeys.swift in Sources */,
 				C78032073F6E53DE50ACF30F /* MacMarkdownScrollAction.swift in Sources */,
@@ -1253,13 +1386,17 @@
 				0E604E56D4589818F3DCF572 /* MacTopicStarAction.swift in Sources */,
 				85D54CC96091B1DF750A7908 /* MarkdownPreviewPage.swift in Sources */,
 				ADF0730A6E9372AA0B18CC3C /* MarkdownTopicPreview.swift in Sources */,
+				90518BAC2E7C7667760D0A65 /* OpenedTopicsStore.swift in Sources */,
 				4A589E2B4D233833AF6BF27C /* ReaderHeadingStyle.swift in Sources */,
 				03AAEF162F69353BD8EBCA66 /* ReaderParagraphStyle.swift in Sources */,
 				18D8C5A81B51DFFEF1ED3C55 /* ReaderSceneModel.swift in Sources */,
 				22992D92B808D2F88DEE0270 /* ReaderTypography.swift in Sources */,
 				58BEAC1EF72D135F60F11AFB /* ReaderTypographyModifier.swift in Sources */,
 				1ACE56EE167C177692DBD93A /* SettingsSegmentedPicker.swift in Sources */,
+				0F72576E9D9F98464222C374 /* SignalEnrollmentView.swift in Sources */,
 				06EFEE8C77E73BE699CC3944 /* SubjectPager.swift in Sources */,
+				9FB4B3775E296A8150E9D77E /* SubjectPickerView.swift in Sources */,
+				33BF85775EC8B315F752C364 /* SubjectSelectionStore.swift in Sources */,
 				135D3F356FA9710ECDEA07D1 /* SystemAppearanceObserver.swift in Sources */,
 				EDD9FE44492E7C2D1C04C75A /* TopicAboutRoute.swift in Sources */,
 				AFF4E8F7DAE1358918BFCD6D /* TopicAboutSheet.swift in Sources */,
@@ -1273,8 +1410,8 @@
 				2D2F42CF97F69551D2A3987D /* TopicImage.swift in Sources */,
 				30C70211081B6508A9D2E480 /* TopicImageLightbox.swift in Sources */,
 				020F9A07CC7903FF1EDD5A32 /* TopicImageMarkdownParser.swift in Sources */,
+				0AC6A35937F8E58C808467B5 /* TopicListSkeleton.swift in Sources */,
 				3105311ED85B93ED07EFB123 /* TopicMarkdownContent.swift in Sources */,
-				876880EC724EBAC7E8771FBE /* TopicMarkdownSegments.swift in Sources */,
 				7E8C019D6FA424BD8559B06B /* TopicOneboxView.swift in Sources */,
 				B2597C3E1C4F6281130494BC /* TopicPager.swift in Sources */,
 				3935823A59FE0F7868E25709 /* TopicPaginationRequest.swift in Sources */,
@@ -1283,6 +1420,7 @@
 				8D08C75DD33A40E014432066 /* TopicPreviewActions.swift in Sources */,
 				4C20E36A1CCC9AD0909057F2 /* TopicReadMarker.swift in Sources */,
 				452DB8B4BE8EA1C3FFD41690 /* TopicReaderFooter.swift in Sources */,
+				63CB6EA91439A62C65A38615 /* TopicRow.swift in Sources */,
 				13294B2FEEC72CECE93FFED7 /* TopicTableCellStyle.swift in Sources */,
 				2A80F86E35C9F90B34A01CFE /* TopicTableStyle.swift in Sources */,
 				BF14D19AD42148884A054C55 /* TopicThematicBreakStyle.swift in Sources */,
@@ -1290,6 +1428,7 @@
 				D64736A5DA310DB91BD1B5B0 /* WebHeaderColorObserver.swift in Sources */,
 				659CB8B3191B10CE0F825F72 /* WebHeaderStylePreference.swift in Sources */,
 				83B22EAF6954BEB7E4FD8F84 /* WebPagePreloader.swift in Sources */,
+				35D45FE90872E56D3764B6BB /* WebPageSheet.swift in Sources */,
 				F6EC68830E7B04C1BBD3A79A /* WebViewportView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1299,6 +1438,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				033ED709EDEBF082BEE7BF1A /* BookmarkResumeUITests.swift in Sources */,
+				BA4B434F0447AEB66D1A7930 /* MacAppStoreScreenshotTests.swift in Sources */,
 				C7FA065CD6CAA562BF38F01F /* MacReaderUITests.swift in Sources */,
 				CE532422C3679B5432D88A58 /* ReaderTypographyUITests.swift in Sources */,
 			);
@@ -1538,7 +1678,6 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
-				DEVELOPMENT_TEAM = M4XMDAF939;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -1681,7 +1820,6 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
-				DEVELOPMENT_TEAM = M4XMDAF939;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",

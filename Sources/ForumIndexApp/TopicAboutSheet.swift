@@ -78,10 +78,10 @@ struct TopicAboutSheet: View {
                let fixture = ProcessInfo.processInfo.environment["FORUM_INDEX_UI_TEST_FORUM_DETAIL"] {
                 result = try JSONDecoder().decode(ForumDetailEnvelope.self, from: Data(fixture.utf8)).forum
             } else {
-                result = try await URLSessionForumIndexAPIClient().fetchForum(id: topic.forum.id)
+                result = try await ForumDetailCache.shared.load(id: topic.forum.id)
             }
 #else
-            result = try await URLSessionForumIndexAPIClient().fetchForum(id: topic.forum.id)
+            result = try await ForumDetailCache.shared.load(id: topic.forum.id)
 #endif
             try Task.checkCancellation()
             detail = result

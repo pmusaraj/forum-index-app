@@ -21,6 +21,8 @@ extension TextFragment {
     var text: Text
 
     @ObservationIgnored private let content: Content
+    @ObservationIgnored private let hasAttachments: Bool
+    @ObservationIgnored private var lastAttachmentSizes: [AttachmentKey: CGSize]
     @ObservationIgnored private let cache: NSCache<KeyBox<[AttachmentKey: CGSize]>, Box<Text>>
 
     init(_ content: Content, environment: TextEnvironmentValues) {
@@ -32,6 +34,8 @@ extension TextFragment {
         in: environment
       )
       self.content = content
+      self.hasAttachments = !attachmentSizes.isEmpty
+      self.lastAttachmentSizes = attachmentSizes
       self.cache = NSCache()
       self.cache.countLimit = 10
 
@@ -39,7 +43,10 @@ extension TextFragment {
     }
 
     func sizeChanged(_ size: CGSize, environment: TextEnvironmentValues) {
+      guard hasAttachments else { return }
       let attachmentSizes = content.attachmentSizes(for: .init(size), in: environment)
+      guard attachmentSizes != lastAttachmentSizes else { return }
+      lastAttachmentSizes = attachmentSizes
       let cacheKey = KeyBox(attachmentSizes)
 
       if let text = cache.object(forKey: cacheKey) {

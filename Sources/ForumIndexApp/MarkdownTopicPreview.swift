@@ -12,6 +12,9 @@ struct MarkdownTopicPreview: View {
     var savedBookmark: Bookmark? = nil
     var onReadPost: (MarkdownPost, Date?) -> Void = { _, _ in }
     var onResume: (TopicResumeClient.Target) -> Void = { _ in }
+    var isFocusedReader = false
+    var focusBackTitle: String? = nil
+    var toggleFocusMode: (() -> Void)? = nil
     @State private var skipResume = false
     @State private var pages: [MarkdownPreviewPage] = []
     @State private var usesWebView = false
@@ -30,11 +33,16 @@ struct MarkdownTopicPreview: View {
         VStack(spacing: 0) {
             TopicForumHeader(forum: topic.forum, isFullPageReady: preloader.isReady,
                              usesWebView: usesWebView, toggleView: toggleView,
-                             goBack: backAction, safeAreaInsets: safeAreaInsets)
+                             goBack: backAction, safeAreaInsets: safeAreaInsets,
+                             focusBackTitle: focusBackTitle,
+                             onExitFocus: (isFocusedReader && pages.count <= 1) ? toggleFocusMode : nil,
+                             isFocusedReader: isFocusedReader,
+                             toggleFocusMode: toggleFocusMode)
             ZStack {
-                // Keep earlier articles mounted so Back restores their reader and scroll position.
-                ForEach(pages) { page in
-                    if let reader = page.reader, isSelectedTopic || hasBeenSelected {
+                // Keep a bounded window of recent articles mounted so Back restores their reader and scroll position.
+                let mountedStartIndex = max(0, pages.count - 3)
+                ForEach(Array(pages.enumerated()), id: \.element.id) { index, page in
+                    if index >= mountedStartIndex, let reader = page.reader, isSelectedTopic || hasBeenSelected {
                         TopicArticleView(
                             title: title(for: page),
                             publishedAt: page.url == url ? topic.publishedAt : nil,

@@ -50,8 +50,8 @@ public actor TopicDocumentCache {
             request = Pending(task: Task {
                 let markdown = try await fetch(url)
                 try Task.checkCancellation()
-                // This task inherits the cache actor, so parsing never runs on the main actor.
-                return (MarkdownTopicDocument(markdown: markdown, baseURL: url), markdown.utf8.count)
+                let document = try await MarkdownTopicDocument.parse(markdown: markdown, baseURL: url)
+                return (document, markdown.utf8.count)
             })
             pending[url] = request
             pendingOrder.append(url)

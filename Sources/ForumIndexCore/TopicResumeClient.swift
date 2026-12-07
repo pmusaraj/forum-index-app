@@ -89,9 +89,7 @@ public struct TopicResumeClient: Sendable {
     }
 
     private static func date(_ value: String) throws -> Date {
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        guard let date = formatter.date(from: value) ?? ISO8601DateFormatter().date(from: value) else {
+        guard let date = ISO8601DateParsing.parse(value) else {
             throw URLError(.cannotParseResponse)
         }
         return date

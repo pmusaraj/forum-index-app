@@ -280,4 +280,36 @@ final class MarkdownTopicDocumentTests: XCTestCase {
             XCTAssertEqual(PostRelativeDate.label(for: now.addingTimeInterval(-Double(seconds)), now: now), label)
         }
     }
+
+    func testPrecomputesOneboxSegmentsPerPostAndSummary() async throws {
+        let markdown = """
+        # Topic
+
+        **URL:** https://example.com/t/123
+        **Page:** 1
+
+        ## AI-generated summary
+
+        > <https://github.com/openai/codex>
+        >
+        > Summary preview
+
+        <div class="post-metadata">
+        **Author:** [@alice](https://example.com/u/alice)
+        </div>
+
+        Intro
+
+        > <https://example.com/article>
+        >
+        > Embedded link
+        """
+        let document = try await MarkdownTopicDocument.parse(markdown: markdown, baseURL: URL(string: "https://example.com/t/123")!)
+        XCTAssertEqual(document.summarySegments.count, 1)
+        XCTAssertTrue(document.summarySegments[0].isOnebox)
+        XCTAssertEqual(document.posts.count, 1)
+        XCTAssertEqual(document.posts[0].segments.count, 2)
+        XCTAssertFalse(document.posts[0].segments[0].isOnebox)
+        XCTAssertTrue(document.posts[0].segments[1].isOnebox)
+    }
 }

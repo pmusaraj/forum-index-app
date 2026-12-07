@@ -12,7 +12,7 @@ struct TopicPostView: View {
         VStack(alignment: .leading, spacing: 16) {
             if let username = post.username {
                 HStack(spacing: 8) {
-                    AsyncImage(url: post.avatarURL) { image in
+                    CachedRemoteImage(url: post.avatarURL, pixelSize: 84) { image in
                         image.resizable().scaledToFill()
                     } placeholder: {
                         Image(systemName: "person.crop.circle.fill")
@@ -31,22 +31,41 @@ struct TopicPostView: View {
                         .lineLimit(1)
                     Spacer(minLength: 8)
                     if let date = post.publishedAt {
-                        TimelineView(.periodic(from: .now, by: 60)) { context in
-                            Text(PostRelativeDate.label(for: date, now: context.date))
 #if os(macOS)
-                                .font(.system(size: metadataFontSize))
+                        PostRelativeDateView(date: date, font: .system(size: metadataFontSize))
 #else
-                                .font(.caption)
+                        PostRelativeDateView(date: date, font: .caption)
 #endif
-                                .foregroundStyle(.secondary)
-                                .fixedSize(horizontal: true, vertical: false)
-                                .accessibilityLabel(date.formatted(date: .complete, time: .shortened))
-                        }
                     }
                 }
                 .accessibilityIdentifier("post-author-\(post.id)")
             }
-            TopicMarkdownContent(markdown: post.markdown, baseURL: baseURL)
+            TopicMarkdownContent(segments: post.segments, baseURL: baseURL)
         }
+    }
+}
+
+private struct PostRelativeDateView: View {
+    let date: Date
+    let font: Font
+
+    var body: some View {
+        let now = Date.now
+        let age = now.timeIntervalSince(date)
+        Group {
+            if age >= 86_400 {
+                Text(PostRelativeDate.label(for: date, now: now))
+            } else {
+                let interval: TimeInterval = age < 3_600 ? 60 : 3_600
+                let alignedStart = Date(timeIntervalSince1970: floor(now.timeIntervalSince1970 / 60) * 60)
+                TimelineView(.periodic(from: alignedStart, by: interval)) { context in
+                    Text(PostRelativeDate.label(for: date, now: context.date))
+                }
+            }
+        }
+        .font(font)
+        .foregroundStyle(.secondary)
+        .fixedSize(horizontal: true, vertical: false)
+        .accessibilityLabel(date.formatted(date: .complete, time: .shortened))
     }
 }

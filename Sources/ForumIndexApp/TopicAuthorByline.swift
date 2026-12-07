@@ -8,7 +8,7 @@ struct TopicAuthorByline: View {
     var body: some View {
         HStack(spacing: 8) {
             if post?.username != nil {
-                AsyncImage(url: post?.avatarURL) { image in
+                CachedRemoteImage(url: post?.avatarURL, pixelSize: 84) { image in
                     image.resizable().scaledToFill()
                 } placeholder: {
                     Image(systemName: "person.crop.circle.fill")

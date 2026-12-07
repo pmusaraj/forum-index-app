@@ -35,6 +35,7 @@ final class TopicPagingController<Content: View>: UIViewController, UIScrollView
         pagingView.showsVerticalScrollIndicator = false
         pagingView.alwaysBounceVertical = false
         pagingView.bounces = false
+        pagingView.delaysContentTouches = false
         pagingView.contentInsetAdjustmentBehavior = .never
         pagingView.delegate = self
         pagingView.accessibilityIdentifier = "topic-detail-pager"
@@ -60,11 +61,17 @@ final class TopicPagingController<Content: View>: UIViewController, UIScrollView
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
-        pagingView.frame = view.bounds
-        pagingView.contentSize = CGSize(width: view.bounds.width * CGFloat(count), height: view.bounds.height)
+        let bounds = view.bounds
+        if pagingView.frame != bounds {
+            pagingView.frame = bounds
+        }
+        let targetContentSize = CGSize(width: bounds.width * CGFloat(count), height: bounds.height)
+        if pagingView.contentSize != targetContentSize {
+            pagingView.contentSize = targetContentSize
+        }
         layoutPages()
-        if lastSize != view.bounds.size {
-            lastSize = view.bounds.size
+        if lastSize != bounds.size {
+            lastSize = bounds.size
             pagingView.setContentOffset(CGPoint(x: CGFloat(selectedIndex) * lastSize.width, y: 0), animated: false)
         }
         configureBackGesture()
@@ -135,11 +142,17 @@ final class TopicPagingController<Content: View>: UIViewController, UIScrollView
     }
 
     private func layoutPages() {
+        let bounds = view.bounds
         for (index, page) in pages {
-            page.view.accessibilityElementsHidden = index != selectedIndex
-            page.view.frame = CGRect(x: CGFloat(index) * view.bounds.width, y: 0,
-                                     width: view.bounds.width, height: view.bounds.height)
-
+            let hidden = index != selectedIndex
+            if page.view.accessibilityElementsHidden != hidden {
+                page.view.accessibilityElementsHidden = hidden
+            }
+            let targetFrame = CGRect(x: CGFloat(index) * bounds.width, y: 0,
+                                     width: bounds.width, height: bounds.height)
+            if page.view.frame != targetFrame {
+                page.view.frame = targetFrame
+            }
         }
     }
 

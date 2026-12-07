@@ -29,18 +29,25 @@ public struct Bookmark: Codable, Identifiable, Sendable {
     public var id: String { url.absoluteString }
 
     public static func load(from data: Data) -> [Bookmark] {
+        loadWithMigrationStatus(from: data).bookmarks
+    }
+
+    public static func loadWithMigrationStatus(from data: Data) -> (bookmarks: [Bookmark], didMigrate: Bool) {
         var saved = (try? JSONDecoder().decode([Bookmark].self, from: data)) ?? []
+        var didMigrate = false
         // Legacy arrays were stored oldest first. Preserve that order during migration.
         let migrationDate = Date()
         for index in saved.indices where saved[index].addedAt == nil {
             saved[index].addedAt = migrationDate.addingTimeInterval(-Double(saved.count - index))
             saved[index].lastReadAt = migrationDate
+            didMigrate = true
         }
-        return saved.enumerated().sorted {
+        let sorted = saved.enumerated().sorted {
             let lhs = $0.element.addedAt ?? .distantPast
             let rhs = $1.element.addedAt ?? .distantPast
             return lhs == rhs ? $0.offset > $1.offset : lhs > rhs
         }.map(\.element)
+        return (sorted, didMigrate)
     }
 
     public static func data(for bookmarks: [Bookmark]) -> Data {

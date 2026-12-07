@@ -25,14 +25,18 @@ struct TopicOneboxView: View {
             .frame(height: isExpanded ? nil : min(contentHeight == 0 ? previewHeight : contentHeight, previewHeight), alignment: .top)
             .clipped()
             .contentShape(Rectangle())
-            .mask {
+            .overlay(alignment: .bottom) {
                 if !isExpanded && isOverflowing {
-                    LinearGradient(stops: [.init(color: .black, location: 0),
-                                           .init(color: .black, location: 0.55),
-                                           .init(color: .clear, location: 1)],
-                                   startPoint: .top, endPoint: .bottom)
-                } else {
-                    Rectangle()
+                    LinearGradient(
+                        stops: [
+                            .init(color: Color("BrandBackground").opacity(0), location: 0),
+                            .init(color: Color("BrandBackground"), location: 1)
+                        ],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                    .frame(height: previewHeight * 0.45)
+                    .allowsHitTesting(false)
                 }
             }
             .accessibilityIdentifier("topic-onebox-content")

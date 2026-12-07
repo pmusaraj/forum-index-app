@@ -6,6 +6,7 @@ import Observation
 public final class MarkdownTopicReader {
     public let title: String?
     public private(set) var summary: String?
+    public private(set) var summarySegments: [MarkdownOnebox]
     public private(set) var startsTopic: Bool
     private var reachedLastPage: Bool
 
@@ -14,15 +15,8 @@ public final class MarkdownTopicReader {
     }
 
     /// Only report totals when every post has an author and every page has loaded.
-    public var participantCount: Int? {
-        guard hasCompleteTopic, posts.allSatisfy({ $0.username != nil }) else { return nil }
-        return Set(posts.compactMap { $0.username?.lowercased() }).count
-    }
-
-    public var replyCount: Int? {
-        guard participantCount != nil else { return nil }
-        return max(0, posts.count - 1)
-    }
+    public private(set) var participantCount: Int?
+    public private(set) var replyCount: Int?
 
     public private(set) var posts: [MarkdownPost]
     public private(set) var nextPageURL: URL?
@@ -57,12 +51,14 @@ public final class MarkdownTopicReader {
         self.fetch = fetch
         title = document.title
         summary = document.summary
+        summarySegments = document.summarySegments
         startsTopic = document.startsTopic
         reachedLastPage = !document.hasNextPage
         posts = document.posts
         loadedPages = [document.pageNumber]
         nextPageURL = TopicPagination.nextURL(document.nextPageURL, for: url, after: document.pageNumber)
         previousPageURL = TopicPagination.previousURL(document.previousPageURL, for: url, before: document.pageNumber)
+        recomputeTotals()
     }
 
     public func loadNextPage(retrying: Bool = false) async {
@@ -71,7 +67,11 @@ public final class MarkdownTopicReader {
               let pageNumber = TopicPagination.pageNumber(url), !loadedPages.contains(pageNumber) else { return }
         isLoadingMore = true
         loadMoreError = nil
-        defer { isLoadingMore = false }
+        recomputeTotals()
+        defer {
+            isLoadingMore = false
+            recomputeTotals()
+        }
         do {
             let markdown = try await fetch(url)
             try Task.checkCancellation()
@@ -94,7 +94,10 @@ public final class MarkdownTopicReader {
               let page = TopicPagination.pageNumber(url), !loadedPages.contains(page) else { return }
         isLoadingPrevious = true
         loadPreviousError = nil
-        defer { isLoadingPrevious = false }
+        defer {
+            isLoadingPrevious = false
+            recomputeTotals()
+        }
         do {
             let markdown = try await fetch(url)
             try Task.checkCancellation()
@@ -103,13 +106,26 @@ public final class MarkdownTopicReader {
             posts.insert(contentsOf: earlier, at: 0)
             loadedPages.insert(page)
             startsTopic = startsTopic || document.startsTopic
-            if document.startsTopic { summary = document.summary }
+            if document.startsTopic {
+                summary = document.summary
+                summarySegments = document.summarySegments
+            }
             previousPageURL = document.posts.isEmpty ? nil
                 : TopicPagination.previousURL(document.previousPageURL, for: topicURL, before: page)
         } catch {
             guard !Task.isCancelled else { return }
             loadPreviousError = "Couldn’t load earlier replies."
         }
+    }
+
+    private func recomputeTotals() {
+        guard hasCompleteTopic, posts.allSatisfy({ $0.username != nil }) else {
+            participantCount = nil
+            replyCount = nil
+            return
+        }
+        participantCount = Set(posts.compactMap { $0.username?.lowercased() }).count
+        replyCount = max(0, posts.count - 1)
     }
 
     private func newPosts(in document: MarkdownTopicDocument) -> [MarkdownPost] {
@@ -122,7 +138,8 @@ public final class MarkdownTopicReader {
             let id = post.id < 0 ? fallbackID : post.id
             guard existing.insert(id).inserted else { return nil }
             return MarkdownPost(id: id, username: post.username, avatarURL: post.avatarURL,
-                                publishedAt: post.publishedAt, markdown: post.markdown, postNumber: post.postNumber)
+                                publishedAt: post.publishedAt, markdown: post.markdown,
+                                postNumber: post.postNumber, segments: post.segments)
         }
     }
 }

@@ -114,9 +114,14 @@ public final class SignalStore {
     public private(set) var contributionError: String?
     public private(set) var installation: SignalInstallation?
     public private(set) var defaultDisplayName: String
+    private var cachedForYouEligible: Bool?
+
+    public var hasCachedForYouEligibility: Bool {
+        cachedForYouEligible != nil
+    }
 
     public var forYouEligible: Bool {
-        isEnrolled && installation?.forYouEligible == true
+        isEnrolled && (installation?.forYouEligible ?? cachedForYouEligible ?? false)
     }
 
     @ObservationIgnored private var installationRefreshGeneration = 0
@@ -129,9 +134,7 @@ public final class SignalStore {
         do {
             let refreshed = try await apiClient.fetchInstallation(bearerToken: token)
             guard self.token == token, installationRefreshGeneration == generation else { return }
-            installation = refreshed
-            defaultDisplayName = refreshed.displayName
-            defaults.set(refreshed.displayName, forKey: Self.displayNameKey)
+            applyInstallation(refreshed)
         } catch ForumIndexAPIError.invalidBearerToken {
             guard self.token == token else { return }
             invalidateEnrollment(rejectedToken: token)
@@ -146,6 +149,7 @@ public final class SignalStore {
     private let defaults: UserDefaults
     private let valuesKey = "topic-signal-values-v1"
     private let optOutKey = "contributions-opted-out-v1"
+    private let forYouEligibleKey = "contributor-for-you-eligible-v1"
     private static let displayNameKey = "contributor-display-name-v1"
     private var token: String?
     private var values: [Int: Int] = [:]
@@ -163,15 +167,23 @@ public final class SignalStore {
         self.apiClient = apiClient
         self.tokenStore = tokenStore
         self.defaults = defaults
-        defaultDisplayName = defaults.string(forKey: Self.displayNameKey) ?? DeviceNickname.generate()
+        if let savedName = defaults.string(forKey: Self.displayNameKey) {
+            defaultDisplayName = savedName
+        } else {
+            let generated = DeviceNickname.generate()
+            defaultDisplayName = generated
+            defaults.set(generated, forKey: Self.displayNameKey)
+        }
         self.deviceCheckToken = deviceCheckToken
-        defaults.set(defaultDisplayName, forKey: Self.displayNameKey)
         if let data = defaults.data(forKey: valuesKey) {
             values = (try? JSONDecoder().decode([Int: Int].self, from: data)) ?? [:]
         }
         do {
             token = defaults.bool(forKey: optOutKey) ? nil : try tokenStore.readToken()
             isEnrolled = token != nil
+            if isEnrolled, defaults.object(forKey: forYouEligibleKey) != nil {
+                cachedForYouEligible = defaults.bool(forKey: forYouEligibleKey)
+            }
         } catch {
             enrollmentError = "Couldn’t access secure storage."
         }
@@ -256,11 +268,16 @@ public final class SignalStore {
             )
             try tokenStore.saveToken(enrollment.token)
             token = enrollment.token
-            installation = enrollment.installation
             isEnrolled = true
             defaults.set(false, forKey: optOutKey)
-            defaultDisplayName = name
-            defaults.set(name, forKey: Self.displayNameKey)
+            let eligible = enrollment.installation.forYouEligible ?? false
+            cachedForYouEligible = eligible
+            defaults.set(eligible, forKey: forYouEligibleKey)
+            installation = enrollment.installation
+            if defaultDisplayName != name {
+                defaultDisplayName = name
+                defaults.set(name, forKey: Self.displayNameKey)
+            }
             return true
         } catch {
             enrollmentError = "Couldn’t enable contributions. Try again."
@@ -278,9 +295,7 @@ public final class SignalStore {
         do {
             let refreshed = try await apiClient.fetchInstallation(bearerToken: token)
             guard self.token == token, installationRefreshGeneration == generation else { return }
-            installation = refreshed
-            defaultDisplayName = refreshed.displayName
-            defaults.set(refreshed.displayName, forKey: Self.displayNameKey)
+            applyInstallation(refreshed)
         } catch ForumIndexAPIError.invalidBearerToken {
             guard self.token == token else { return }
             invalidateEnrollment(rejectedToken: token)
@@ -381,7 +396,7 @@ public final class SignalStore {
         }
         actionReportTasks[topicID] = task
         let outcome = await task.value
-        if case .success = outcome, action == "read", active, self.token == token {
+        if case .success = outcome, action == "read", active, !forYouEligible, self.token == token {
             await refreshReadEligibility()
         }
         let errorMessage: String? = switch outcome {
@@ -519,6 +534,19 @@ public final class SignalStore {
         }
     }
 
+    private func applyInstallation(_ refreshed: SignalInstallation) {
+        installation = refreshed
+        let eligible = refreshed.forYouEligible ?? false
+        if cachedForYouEligible != eligible {
+            cachedForYouEligible = eligible
+            defaults.set(eligible, forKey: forYouEligibleKey)
+        }
+        if defaultDisplayName != refreshed.displayName {
+            defaultDisplayName = refreshed.displayName
+            defaults.set(refreshed.displayName, forKey: Self.displayNameKey)
+        }
+    }
+
     private func invalidateEnrollment(rejectedToken: String) {
         _ = try? tokenStore.deleteToken(matching: rejectedToken)
         clearEnrollmentState()
@@ -528,6 +556,8 @@ public final class SignalStore {
         token = nil
         isEnrolled = false
         installation = nil
+        cachedForYouEligible = nil
+        defaults.removeObject(forKey: forYouEligibleKey)
         values.removeAll()
         defaults.removeObject(forKey: valuesKey)
         errors.removeAll()

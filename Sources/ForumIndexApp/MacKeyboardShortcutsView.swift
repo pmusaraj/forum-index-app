@@ -1,4 +1,3 @@
-#if os(macOS)
 import SwiftUI
 
 struct MacKeyboardShortcutsView: View {
@@ -15,6 +14,9 @@ struct MacKeyboardShortcutsView: View {
                     shortcut("Next subject", keys: "⌘ ↓")
                     shortcut("Scroll Markdown down a page", keys: "Space")
                     shortcut("Scroll Markdown up a page", keys: "⇧ Space")
+#if os(iOS)
+                    shortcut("Expand or exit full screen reader", keys: "⌃ ⌘ F")
+#endif
                     Text("If no topic is selected, either arrow selects the first topic.")
                         .font(.callout)
                         .foregroundStyle(.secondary)
@@ -26,14 +28,19 @@ struct MacKeyboardShortcutsView: View {
                     shortcut("Keyboard shortcuts", keys: "?")
                     shortcut("Close this sheet", keys: "Esc")
                 }
+#if os(macOS)
                 Section("Windows") {
                     shortcut("New window", keys: "⌘ N")
                     shortcut("Close window", keys: "⌘ W")
                     shortcut("Quit Forum Index", keys: "⌘ Q")
                 }
+#endif
             }
             .formStyle(.grouped)
             .navigationTitle("Keyboard Shortcuts")
+#if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+#endif
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
@@ -41,7 +48,9 @@ struct MacKeyboardShortcutsView: View {
                 }
             }
         }
+#if os(macOS)
         .frame(width: 460, height: 600)
+#endif
     }
 
     private func shortcut(_ title: String, keys: String) -> some View {
@@ -52,4 +61,3 @@ struct MacKeyboardShortcutsView: View {
         }
     }
 }
-#endif

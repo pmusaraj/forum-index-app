@@ -1,6 +1,6 @@
-#if os(macOS)
 import SwiftUI
 
+#if os(macOS)
 struct MacReaderCommands: Commands {
     @FocusedValue(\.readerNavigation) private var navigation
     @FocusedValue(\.markdownScroll) private var markdownScroll
@@ -49,6 +49,60 @@ struct MacReaderCommands: Commands {
             Button("Keyboard Shortcuts") { navigation?.showShortcuts() }
                 .keyboardShortcut("?", modifiers: [])
                 .disabled(navigation == nil)
+        }
+    }
+}
+#else
+struct MacReaderCommands: Commands {
+    @FocusedValue(\.iPadCommandBridge) private var bridge
+
+    var body: some Commands {
+        CommandMenu("Navigate") {
+            Button("Previous Topic") { bridge?.onMoveTopic?(-1) }
+                .keyboardShortcut(.upArrow, modifiers: [])
+                .disabled(bridge?.isEnabled != true)
+            Button("Next Topic") { bridge?.onMoveTopic?(1) }
+                .keyboardShortcut(.downArrow, modifiers: [])
+                .disabled(bridge?.isEnabled != true)
+            Divider()
+            Button("Scroll Down a Page") { bridge?.scrollMarkdown(1) }
+                .keyboardShortcut(.space, modifiers: [])
+                .disabled(bridge?.isEnabled != true || bridge?.canScrollMarkdown != true)
+            Button("Scroll Up a Page") { bridge?.scrollMarkdown(-1) }
+                .keyboardShortcut(.space, modifiers: .shift)
+                .disabled(bridge?.isEnabled != true || bridge?.canScrollMarkdown != true)
+            Divider()
+            Button("Previous Subject") { bridge?.onMoveSubject?(-1) }
+                .keyboardShortcut(.upArrow, modifiers: .command)
+                .disabled(bridge?.isEnabled != true)
+            Button("Next Subject") { bridge?.onMoveSubject?(1) }
+                .keyboardShortcut(.downArrow, modifiers: .command)
+                .disabled(bridge?.isEnabled != true)
+            Divider()
+            Button(bridge?.isStarred == true ? "Remove Bookmark" : "Bookmark Topic") { bridge?.onToggleBookmark?() }
+                .keyboardShortcut("b", modifiers: [])
+                .disabled(bridge?.isEnabled != true || bridge?.canStar != true)
+            Divider()
+            Button("Toggle Sidebar") { bridge?.onToggleSidebar?() }
+                .keyboardShortcut("s", modifiers: [.control, .command])
+                .disabled(bridge?.isEnabled != true)
+            Button(bridge?.isFocusedReader == true ? "Exit Full Screen Reader" : "Expand Reader") {
+                bridge?.onToggleFocusMode?()
+            }
+            .keyboardShortcut("f", modifiers: [.control, .command])
+            .disabled(bridge?.isEnabled != true || bridge?.canToggleFocus != true)
+            Button("Refresh Topics") { bridge?.onRefresh?() }
+                .keyboardShortcut("r", modifiers: .command)
+                .disabled(bridge?.isEnabled != true || bridge?.canRefresh != true)
+            Divider()
+            Button("Settings…") { bridge?.onShowSettings?() }
+                .keyboardShortcut(",", modifiers: .command)
+                .disabled(bridge?.isEnabled != true)
+        }
+        CommandGroup(replacing: .help) {
+            Button("Keyboard Shortcuts") { bridge?.onShowShortcuts?() }
+                .keyboardShortcut("?", modifiers: [])
+                .disabled(bridge?.isEnabled != true)
         }
     }
 }

@@ -1,19 +1,21 @@
 import ForumIndexCore
 import SwiftUI
 
-/// Opens a saved topic with the same Markdown/web reader used by the feed.
 struct BookmarkReaderView: View {
     let bookmark: Bookmark
     @Bindable var signals: SignalStore
-    @Binding var bookmarkData: Data
+    let bookmarks: BookmarkStore
     @State private var preloader = WebPagePreloader()
 
     var body: some View {
         GeometryReader { geometry in
             WebPageSheet(
-                preloader: preloader, signals: signals,
-                bookmark: bookmark, topic: bookmark.topic,
-                bookmarkData: $bookmarkData, safeAreaInsets: geometry.safeAreaInsets
+                preloader: preloader,
+                signals: signals,
+                bookmark: bookmark,
+                topic: bookmark.topic,
+                bookmarks: bookmarks,
+                safeAreaInsets: geometry.safeAreaInsets
             )
             .ignoresSafeArea(.container)
         }

@@ -12,9 +12,13 @@ final class ReaderSceneModel {
     private static var sharedSignalStore: SignalStore?
     let store: ReaderStore
     let signalStore: SignalStore
+    let bookmarks = BookmarkStore()
+    let subjectStore = SubjectSelectionStore()
+    let openedTopics = OpenedTopicsStore()
     private static let productionStatsCache = DailyIndexStatsCache(client: URLSessionForumIndexAPIClient())
     let statsCache: DailyIndexStatsCache
     let preloader = WebPagePreloader()
+    private let taxonomyCache: LaunchTaxonomyCache
     private var didLaunch = false
 
     init() {
@@ -22,6 +26,7 @@ final class ReaderSceneModel {
         let signalClient: any SignalAPIClientProtocol
         let tokenStore: any SignalTokenStore
         let signalDefaults: UserDefaults
+        let taxonomyStorageURL: URL?
 #if DEBUG
         if ProcessInfo.processInfo.environment["FORUM_INDEX_UI_TESTING"] == "1" {
             signalDefaults = UserDefaults(suiteName: ProcessInfo.processInfo.environment["FORUM_INDEX_UI_TEST_SIGNAL_DEFAULTS"] ?? UUID().uuidString)!
@@ -30,6 +35,7 @@ final class ReaderSceneModel {
             signalClient = uiTestClient
             statsCache = DailyIndexStatsCache(client: uiTestClient, defaults: signalDefaults)
             tokenStore = UITestSignalTokenStore()
+            taxonomyStorageURL = nil
         } else {
             signalDefaults = .standard
             tokenStore = KeychainSignalTokenStore.shared
@@ -37,6 +43,7 @@ final class ReaderSceneModel {
             client = productionClient
             signalClient = productionClient
             statsCache = Self.productionStatsCache
+            taxonomyStorageURL = URL.cachesDirectory.appending(path: "taxonomy-v2.json")
         }
 #else
         signalDefaults = .standard
@@ -45,10 +52,13 @@ final class ReaderSceneModel {
         client = productionClient
         signalClient = productionClient
         statsCache = Self.productionStatsCache
+        taxonomyStorageURL = URL.cachesDirectory.appending(path: "taxonomy-v2.json")
 #endif
+        let cache = LaunchTaxonomyCache(apiClient: client, storageURL: taxonomyStorageURL)
+        taxonomyCache = cache
         store = ReaderStore(
             apiClient: client,
-            taxonomyCache: LaunchTaxonomyCache(apiClient: client)
+            taxonomyCache: cache
         )
         if let shared = Self.sharedSignalStore {
             signalStore = shared
@@ -94,11 +104,31 @@ final class ReaderSceneModel {
     func launchOnce() async {
         guard !didLaunch else { return }
         didLaunch = true
-        await enrollAutomaticallyIfNeeded()
-        await signalStore.refreshInstallation()
-        await store.setForYouEligible(signalStore.forYouEligible)
-        await store.launch()
-        if Task.isCancelled { didLaunch = false }
+        if signalStore.isEnrolled && signalStore.hasCachedForYouEligibility {
+            await store.setForYouEligible(signalStore.forYouEligible)
+            async let refresh: Void = signalStore.refreshInstallation()
+            await store.launch()
+            await refresh
+            await store.setForYouEligible(signalStore.forYouEligible)
+        } else {
+            let cache = taxonomyCache
+            async let prefetchTaxonomy: Void = { _ = try? await cache.load() }()
+            await enrollAutomaticallyIfNeeded()
+            if signalStore.isEnrolled && signalStore.installation == nil {
+                await signalStore.refreshInstallation()
+            }
+            await store.setForYouEligible(signalStore.forYouEligible)
+            await prefetchTaxonomy
+            await store.launch()
+        }
+        if Task.isCancelled {
+            didLaunch = false
+            return
+        }
+        if await taxonomyCache.servedDiskCache {
+            let cache = taxonomyCache
+            Task(priority: .utility) { _ = try? await cache.refresh() }
+        }
     }
 }
 
@@ -206,7 +236,8 @@ private struct UITestAPIClient: APIClientProtocol, SignalAPIClientProtocol, Inde
                 displayName: displayName,
                 deviceName: deviceName,
                 deviceVerified: true,
-                trusted: false
+                trusted: false,
+                forYouEligible: ProcessInfo.processInfo.environment["FORUM_INDEX_UI_TEST_FOR_YOU_ELIGIBLE"] == "1"
             )
         )
     }

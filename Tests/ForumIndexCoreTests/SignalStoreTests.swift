@@ -636,6 +636,44 @@ final class SignalStoreTests: XCTestCase {
         XCTAssertFalse(store.isEnrolling)
         XCTAssertFalse(store.isEnrolled)
     }
+
+    func testReadSkipsEligibilityRefreshOnceForYouIsEligible() async {
+        let api = SignalAPISpy(status: .init(
+            publicID: "abc", displayName: "Reader", deviceName: "Mac",
+            deviceVerified: false, trusted: false, readCount: 21, forYouEligible: true
+        ))
+        let store = makeStore(apiClient: api, tokenStore: MemorySignalTokenStore(token: "raw-token"))
+
+        await store.reportAction(topicID: 1, action: "read", active: true)
+        await store.reportAction(topicID: 2, action: "read", active: true)
+        await store.reportAction(topicID: 3, action: "read", active: true)
+
+        XCTAssertTrue(store.forYouEligible)
+        let statusTokens = await api.statusTokens
+        XCTAssertEqual(statusTokens.count, 1)
+    }
+
+    func testCachedForYouEligibilityPersistsAcrossLaunchesAndClearsOnOptOut() async {
+        let api = SignalAPISpy(status: .init(
+            publicID: "abc", displayName: "Reader", deviceName: "Mac",
+            deviceVerified: false, trusted: false, readCount: 25, forYouEligible: true
+        ))
+        let tokens = MemorySignalTokenStore(token: "raw-token")
+        let store = makeStore(apiClient: api, tokenStore: tokens)
+        XCTAssertFalse(store.hasCachedForYouEligibility)
+
+        await store.refreshInstallation()
+        XCTAssertTrue(store.hasCachedForYouEligibility)
+        XCTAssertTrue(store.forYouEligible)
+
+        let relaunched = makeStore(apiClient: api, tokenStore: tokens)
+        XCTAssertTrue(relaunched.hasCachedForYouEligibility)
+        XCTAssertTrue(relaunched.forYouEligible)
+
+        await relaunched.optOut()
+        XCTAssertFalse(relaunched.hasCachedForYouEligibility)
+        XCTAssertFalse(relaunched.forYouEligible)
+    }
 }
 
 private final class MemorySignalTokenStore: SignalTokenStore, @unchecked Sendable {

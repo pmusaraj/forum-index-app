@@ -1,6 +1,6 @@
 import Foundation
 
-public struct SubjectSelection: Codable {
+public struct SubjectSelection: Codable, Equatable, Sendable {
     public var orderedIDs: [String]
     public var forYouIntroduced: Bool? = nil
     public var introducedFeedIDs: [String]? = nil

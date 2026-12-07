@@ -20,9 +20,12 @@ public enum TopicPagination {
         guard let candidate = WebNavigationPolicy.acceptedURL(candidate),
               candidate.host?.lowercased() == topicURL.host?.lowercased(),
               (candidate.port ?? 443) == (topicURL.port ?? 443),
-              candidate.path.replacingOccurrences(of: #"\.md$"#, with: "", options: .regularExpression)
-                == topicURL.path.replacingOccurrences(of: #"\.md$"#, with: "", options: .regularExpression),
+              strippingMarkdownExtension(candidate.path) == strippingMarkdownExtension(topicURL.path),
               let nextPage = pageNumber(candidate), nextPage > page else { return nil }
         return candidate
+    }
+
+    private static func strippingMarkdownExtension(_ path: String) -> String {
+        path.hasSuffix(".md") ? String(path.dropLast(3)) : path
     }
 }

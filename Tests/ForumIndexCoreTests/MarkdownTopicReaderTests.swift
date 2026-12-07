@@ -173,6 +173,33 @@ final class MarkdownTopicReaderTests: XCTestCase {
         XCTAssertFalse(TopicPagination.isNearEnd(contentHeight: 0, visibleBottom: 0, viewportHeight: 0))
     }
 
+    func testCachedTotalsUpdateAcrossPaginationAndLoadingStates() async {
+        let fetcher = ControlledMarkdownPages()
+        let first = Self.document(Self.post("alice", "First"))
+            + "\n\n[Next page](https://example.com/t/topic/123.md?page=2)"
+        let reader = MarkdownTopicReader(url: url, markdown: first) { url in
+            try await fetcher.fetch(url)
+        }
+        XCTAssertNil(reader.participantCount)
+        XCTAssertNil(reader.replyCount)
+
+        let nextTask = Task { await reader.loadNextPage() }
+        await fetcher.waitForRequest()
+        XCTAssertTrue(reader.isLoadingMore)
+        XCTAssertNil(reader.participantCount)
+        XCTAssertNil(reader.replyCount)
+
+        await fetcher.complete(.success(
+            Self.document(Self.post("bob", "Second") + "\n\n---\n\n" + Self.post("Alice", "Third"))
+                .replacingOccurrences(of: "**Page:** 1", with: "**Page:** 2")
+        ))
+        await nextTask.value
+
+        XCTAssertEqual(reader.participantCount, 2)
+        XCTAssertEqual(reader.replyCount, 2)
+        XCTAssertEqual(reader.posts.map(\.segments.count), [1, 1, 1])
+    }
+
     private func page(_ body: String, next: Int) -> String {
         Self.document(body) + "\n\n[Next page](https://example.com/t/topic/123.md?page=\(next))"
     }

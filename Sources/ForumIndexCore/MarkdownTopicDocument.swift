@@ -4,6 +4,7 @@ import Foundation
 public struct MarkdownTopicDocument: Equatable, Sendable {
     public let title: String?
     public let summary: String?
+    public let summarySegments: [MarkdownOnebox]
     public let startsTopic: Bool
     public let hasNextPage: Bool
     public let posts: [MarkdownPost]
@@ -36,7 +37,7 @@ public struct MarkdownTopicDocument: Equatable, Sendable {
         let startsTopic = hasEnvelope
             && !envelope.contains(where: { $0.hasPrefix("**Showing post:**") })
             && !envelope.contains(where: {
-                $0.hasPrefix("**Page:**") && Self.capture(#"^\*\*Page:\*\* ([0-9]+)"#, in: $0) != "1"
+                $0.hasPrefix("**Page:**") && Self.capture(Self.pageRegex, in: $0) != "1"
             })
         var summary: String?
         var posts: [MarkdownPost] = []
@@ -44,11 +45,10 @@ public struct MarkdownTopicDocument: Equatable, Sendable {
         var previousPageURL: URL?
         var footer: [Int: String] = [:]
         // Only consume navigation at the end of a generated topic document.
-        if lines.first?.hasPrefix("# ") == true,
-           lines.dropFirst().first(where: { !$0.isEmpty })?.hasPrefix("**URL:**") == true {
+        if hasEnvelope {
             for index in lines.indices.reversed() {
                 if lines[index].trimmingCharacters(in: .whitespaces).isEmpty { continue }
-                guard Self.capture(#"^\[(?:Next|Previous) page\]\(([^\s)]+)\)$"#, in: lines[index]) != nil else { break }
+                guard Self.capture(Self.footerNavRegex, in: lines[index]) != nil else { break }
                 footer[index] = lines[index]
             }
         }
@@ -101,10 +101,10 @@ public struct MarkdownTopicDocument: Equatable, Sendable {
                 continue
             }
             if fence == nil, let navigation = footer[index] {
-                if let destination = Self.capture(#"^\[Next page\]\(([^\s)]+)\)$"#, in: navigation) {
+                if let destination = Self.capture(Self.nextPageRegex, in: navigation) {
                     nextPageURL = WebNavigationPolicy.acceptedURL(URL(string: destination, relativeTo: baseURL)?.absoluteURL)
                 }
-                if let destination = Self.capture(#"^\[Previous page\]\(([^\s)]+)\)$"#, in: navigation) {
+                if let destination = Self.capture(Self.previousPageRegex, in: navigation) {
                     previousPageURL = WebNavigationPolicy.acceptedURL(URL(string: destination, relativeTo: baseURL)?.absoluteURL)
                 }
                 index += 1
@@ -113,7 +113,7 @@ public struct MarkdownTopicDocument: Equatable, Sendable {
             if fence == nil, hasEnvelope, let legacy = Self.legacyMarkdownMetadata(line) {
                 appendPost(beforeMetadata: true)
                 body = []
-                metadata = (legacy.username, nil, legacy.date, Self.capture(#"^## Post ([0-9]+) by"#, in: line).flatMap(Int.init))
+                metadata = (legacy.username, nil, legacy.date, legacy.number)
                 index += 1
             } else if fence == nil,
                ["<div class=\"post-metadata\">", "<div class='post-metadata'>"].contains(line),
@@ -126,15 +126,15 @@ public struct MarkdownTopicDocument: Equatable, Sendable {
                 let dateLine = lines[(index + 1)..<end].first(where: {
                     $0.hasPrefix("#### Post date:") || $0.hasPrefix("**Post date:**")
                 }) ?? ""
-                let username = Self.capture(#"\[@((?:\\.|[^\]])+)\]\("#, in: authorLine)?
+                let username = Self.capture(Self.authorUsernameRegex, in: authorLine)?
                     .replacingOccurrences(of: #"\_"#, with: "_")
-                let avatar = Self.capture(#"!\[[^\]]*\]\(([^\s)]+)\)"#, in: authorLine)
-                let timestamp = Self.capture(#""([0-9]{4}-[^"\s]+)""#, in: dateLine)
-                let permalink = Self.capture(#"\]\(([^\s)]+)"#, in: dateLine)
+                let avatar = Self.capture(Self.authorAvatarRegex, in: authorLine)
+                let timestamp = Self.capture(Self.postTimestampRegex, in: dateLine)
+                let permalink = Self.capture(Self.postPermalinkRegex, in: dateLine)
                 let number = permalink.flatMap { URL(string: $0, relativeTo: baseURL) }.flatMap {
-                    Self.capture(#"/t/(?:[^/]+/)?[0-9]+/([0-9]+)/?$"#, in: $0.path).flatMap(Int.init)
+                    Self.capture(Self.postNumberRegex, in: $0.path).flatMap(Int.init)
                 }
-                metadata = (username, WebNavigationPolicy.acceptedURL(avatar.flatMap(URL.init(string:))), timestamp.flatMap(Self.date), number)
+                metadata = (username, WebNavigationPolicy.acceptedURL(avatar.flatMap(URL.init(string:))), timestamp.flatMap(ISO8601DateParsing.parse), number)
                 index = end + 1
             } else {
                 body.append(line)
@@ -143,13 +143,25 @@ public struct MarkdownTopicDocument: Equatable, Sendable {
         }
         appendPost(beforeMetadata: false)
         self.summary = summary
+        self.summarySegments = summary.map { MarkdownOnebox.segments(in: $0) } ?? []
         self.startsTopic = startsTopic && !footer.values.contains(where: { $0.hasPrefix("[Previous page]") })
         self.hasNextPage = footer.values.contains(where: { $0.hasPrefix("[Next page]") })
         self.posts = posts
         self.nextPageURL = nextPageURL
         self.previousPageURL = previousPageURL
-        self.pageNumber = envelope.compactMap { Self.capture(#"^\*\*Page:\*\* ([0-9]+)"#, in: $0).flatMap(Int.init) }.first ?? 1
+        self.pageNumber = envelope.compactMap { Self.capture(Self.pageRegex, in: $0).flatMap(Int.init) }.first ?? 1
     }
+
+    private static let pageRegex = try! NSRegularExpression(pattern: #"^\*\*Page:\*\* ([0-9]+)"#)
+    private static let footerNavRegex = try! NSRegularExpression(pattern: #"^\[(?:Next|Previous) page\]\(([^\s)]+)\)$"#)
+    private static let nextPageRegex = try! NSRegularExpression(pattern: #"^\[Next page\]\(([^\s)]+)\)$"#)
+    private static let previousPageRegex = try! NSRegularExpression(pattern: #"^\[Previous page\]\(([^\s)]+)\)$"#)
+    private static let legacyPostRegex = try! NSRegularExpression(pattern: #"^## Post ([0-9]+) by @([^\s]+) — ([0-9]{4}-[^\s]+)$"#)
+    private static let authorUsernameRegex = try! NSRegularExpression(pattern: #"\[@((?:\\.|[^\]])+)\]\("#)
+    private static let authorAvatarRegex = try! NSRegularExpression(pattern: #"!\[[^\]]*\]\(([^\s)]+)\)"#)
+    private static let postTimestampRegex = try! NSRegularExpression(pattern: #""([0-9]{4}-[^"\s]+)""#)
+    private static let postPermalinkRegex = try! NSRegularExpression(pattern: #"\]\(([^\s)]+)"#)
+    private static let postNumberRegex = try! NSRegularExpression(pattern: #"/t/(?:[^/]+/)?[0-9]+/([0-9]+)/?$"#)
 
     private static let envelopeFields = ["**URL:**", "**Category:**", "**Tags:**", "**Created:**", "**Posts:**", "**Posts on this page:**", "**Page:**", "**Showing post:**"]
 
@@ -166,24 +178,22 @@ public struct MarkdownTopicDocument: Equatable, Sendable {
     }
 
     /// Legacy markdown plugins emit a heading instead of a post-metadata div.
-    private static func legacyMarkdownMetadata(_ line: String) -> (username: String, date: Date)? {
-        let pattern = #"^## Post [0-9]+ by @([^\s]+) — ([0-9]{4}-[^\s]+)$"#
-        guard let username = capture(pattern, in: line),
-              let timestamp = capture(#" — ([0-9]{4}-[^\s]+)$"#, in: line),
-              let date = date(timestamp) else { return nil }
-        return (username.replacingOccurrences(of: #"\_"#, with: "_"), date)
+    private static func legacyMarkdownMetadata(_ line: String) -> (username: String, date: Date, number: Int?)? {
+        guard line.hasPrefix("## Post ") else { return nil }
+        let range = NSRange(line.startIndex..., in: line)
+        guard let match = legacyPostRegex.firstMatch(in: line, range: range),
+              let numberRange = Range(match.range(at: 1), in: line),
+              let usernameRange = Range(match.range(at: 2), in: line),
+              let timestampRange = Range(match.range(at: 3), in: line),
+              let date = ISO8601DateParsing.parse(String(line[timestampRange])) else { return nil }
+        let username = String(line[usernameRange]).replacingOccurrences(of: #"\_"#, with: "_")
+        return (username, date, Int(line[numberRange]))
     }
 
-    private static func capture(_ pattern: String, in input: String) -> String? {
-        guard let regex = try? NSRegularExpression(pattern: pattern),
-              let match = regex.firstMatch(in: input, range: NSRange(input.startIndex..., in: input)),
-              let range = Range(match.range(at: 1), in: input) else { return nil }
-        return String(input[range])
-    }
-
-    private static func date(_ timestamp: String) -> Date? {
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        return formatter.date(from: timestamp) ?? ISO8601DateFormatter().date(from: timestamp)
+    private static func capture(_ regex: NSRegularExpression, in input: String, group: Int = 1) -> String? {
+        let range = NSRange(input.startIndex..., in: input)
+        guard let match = regex.firstMatch(in: input, range: range),
+              let captureRange = Range(match.range(at: group), in: input) else { return nil }
+        return String(input[captureRange])
     }
 }

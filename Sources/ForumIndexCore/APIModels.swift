@@ -16,15 +16,11 @@ private enum APIDate {
         forKey key: Key
     ) -> Date? {
         guard let value = try? container.decodeIfPresent(String.self, forKey: key) else { return nil }
-        let fractional = ISO8601DateFormatter()
-        fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        return fractional.date(from: value) ?? ISO8601DateFormatter().date(from: value)
+        return ISO8601DateParsing.parse(value)
     }
 
     static func encode(_ date: Date) -> String {
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        return formatter.string(from: date)
+        ISO8601DateParsing.format(date)
     }
 }
 

@@ -2,23 +2,30 @@
 import ForumIndexCore
 import SwiftUI
 
-/// Owns a web loader for one selection, independent of feed prefetching and settings sheets.
+/// Renders one macOS detail selection using a pane-shared web preloader.
 struct MacTopicDetailView: View {
     let bookmark: Bookmark
+    @Bindable var preloader: WebPagePreloader
     @Bindable var signals: SignalStore
-    @Binding var bookmarkData: Data
+    let bookmarks: BookmarkStore
     let dismiss: () -> Void
-    @State private var preloader = WebPagePreloader()
 
     var body: some View {
-        WebPageSheet(preloader: preloader, signals: signals, bookmark: bookmark,
-                     topic: bookmark.topic, bookmarkData: $bookmarkData, dismissAction: dismiss)
-            .task {
-                if bookmark.topic?.usesMarkdownReader != true {
-                    preloader.preload(bookmark.url)
-                }
+        WebPageSheet(
+            preloader: preloader,
+            signals: signals,
+            bookmark: bookmark,
+            topic: bookmark.topic,
+            bookmarks: bookmarks,
+            dismissAction: dismiss
+        )
+        .task(id: bookmark.id) {
+            if bookmark.topic?.usesMarkdownReader == true {
+                preloader.clear()
+            } else {
+                preloader.preload(bookmark.url)
             }
-            .onDisappear { preloader.clear() }
+        }
     }
 }
 #endif

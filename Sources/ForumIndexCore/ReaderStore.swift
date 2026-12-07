@@ -162,6 +162,14 @@ public enum FeedLoadState: Equatable, Sendable {
 
 @MainActor
 @Observable
+private final class FeedCell {
+    var state: FeedLoadState = .initialLoading
+    var loadedPage = 0
+    var hasMorePages = false
+}
+
+@MainActor
+@Observable
 public final class ReaderStore {
     private static let pageSize = 30
     private static let maximumPage = 3
@@ -176,32 +184,30 @@ public final class ReaderStore {
     public private(set) var parentDestinations: [ReaderDestination] = []
     public private(set) var childDestinations: [ReaderDestination] = []
     public private(set) var selectedDestination: ReaderDestination?
-    private var feedStates: [ReaderDestination: FeedLoadState] = [:]
+    @ObservationIgnored private var feedCells: [ReaderDestination: FeedCell] = [:]
     private var unselectedFeedState: FeedLoadState = .initialLoading
 
     public var feedState: FeedLoadState {
         selectedDestination.map(feedState(for:)) ?? unselectedFeedState
     }
 
-    private let apiClient: any APIClientProtocol
-    private let taxonomyCache: any TaxonomyCacheProtocol
-    private var feedCache: [ReaderDestination: [Topic]] = [:]
-    private var loadedPages: [ReaderDestination: Int] = [:]
-    private var destinationsWithMorePages: Set<ReaderDestination> = []
-    private var pagingDestinations: Set<ReaderDestination> = []
-    private var preloadTasks: [ReaderDestination: Preload] = [:]
-    private var taxonomyTask: Task<Void, Never>?
-    private var feedTask: Task<Void, Never>?
-    private var taxonomyGeneration: UInt64 = 0
-    private var feedGeneration: UInt64 = 0
+    @ObservationIgnored private let apiClient: any APIClientProtocol
+    @ObservationIgnored private let taxonomyCache: any TaxonomyCacheProtocol
+    @ObservationIgnored private var feedCache: [ReaderDestination: [Topic]] = [:]
+    @ObservationIgnored private var pagingDestinations: Set<ReaderDestination> = []
+    @ObservationIgnored private var preloadTasks: [ReaderDestination: Preload] = [:]
+    @ObservationIgnored private var taxonomyTask: Task<Void, Never>?
+    @ObservationIgnored private var feedTask: Task<Void, Never>?
+    @ObservationIgnored private var taxonomyGeneration: UInt64 = 0
+    @ObservationIgnored private var feedGeneration: UInt64 = 0
 
     public init(apiClient: any APIClientProtocol, taxonomyCache: any TaxonomyCacheProtocol) {
         self.apiClient = apiClient
         self.taxonomyCache = taxonomyCache
     }
 
-    private var discoveredFeeds: [ReaderDestination] = []
-    private var catalogGeneration: UInt64 = 0
+    @ObservationIgnored private var discoveredFeeds: [ReaderDestination] = []
+    @ObservationIgnored private var catalogGeneration: UInt64 = 0
 
     public func launch() async {
         async let discovery: Void = refreshFeedCatalog()
@@ -296,18 +302,19 @@ public final class ReaderStore {
     }
 
     public func feedState(for destination: ReaderDestination) -> FeedLoadState {
-        feedStates[destination] ?? .initialLoading
+        feedCell(for: destination).state
     }
 
     public func loadedPage(for destination: ReaderDestination) -> Int {
-        loadedPages[destination, default: 0]
+        feedCell(for: destination).loadedPage
     }
 
     public func canLoadNextPage(for destination: ReaderDestination) -> Bool {
-        guard case .loaded = feedState(for: destination) else { return false }
+        let cell = feedCell(for: destination)
+        guard case .loaded = cell.state else { return false }
         return selectedDestination?.id == destination.id
-            && destinationsWithMorePages.contains(destination)
-            && loadedPages[destination, default: 0] < Self.maximumPage
+            && cell.hasMorePages
+            && cell.loadedPage < Self.maximumPage
     }
 
     public func loadNextPage(for destination: ReaderDestination) async {
@@ -315,21 +322,22 @@ public final class ReaderStore {
               pagingDestinations.insert(destination).inserted else { return }
         defer { pagingDestinations.remove(destination) }
 
+        let cell = feedCell(for: destination)
         let generation = feedGeneration
-        let currentPage = loadedPages[destination, default: 1]
+        let currentPage = max(1, cell.loadedPage)
         let nextPage = currentPage + 1
         do {
             let envelope = try await fetchFeed(destination, page: nextPage)
             guard feedGeneration == generation,
                   selectedDestination?.id == destination.id,
-                  loadedPages[destination] == currentPage,
+                  cell.loadedPage == currentPage,
                   !Task.isCancelled else { return }
             var rows = feedCache[destination] ?? []
             var ids = Set(rows.map(\.presentationID))
             rows.append(contentsOf: envelope.results.filter { ids.insert($0.presentationID).inserted })
             feedCache[destination] = rows
-            feedStates[destination] = .loaded(rows)
-            loadedPages[destination] = nextPage
+            cell.state = .loaded(rows)
+            cell.loadedPage = nextPage
             updateHasMorePages(for: destination, resultCount: envelope.results.count)
         } catch is CancellationError {
             return
@@ -337,8 +345,8 @@ public final class ReaderStore {
             guard feedGeneration == generation,
                   selectedDestination?.id == destination.id,
                   !Task.isCancelled else { return }
-            destinationsWithMorePages.remove(destination)
-            feedStates[destination] = .failed(rows: feedCache[destination] ?? [], message: String(describing: error))
+            cell.hasMorePages = false
+            cell.state = .failed(rows: feedCache[destination] ?? [], message: String(describing: error))
         }
     }
 
@@ -437,7 +445,11 @@ public final class ReaderStore {
         guard forYouEligible != eligible else { return }
         forYouEligible = eligible
         feedCache[.forYou] = nil
-        feedStates[.forYou] = nil
+        if let cell = feedCells[.forYou] {
+            cell.state = .initialLoading
+            cell.loadedPage = 0
+            cell.hasMorePages = false
+        }
         if let task = preloadTasks.removeValue(forKey: .forYou) { task.task.cancel() }
         guard taxonomy?.version == "v2" else { return }
         parentDestinations.removeAll { $0 == .forYou }
@@ -501,14 +513,16 @@ public final class ReaderStore {
         let generation = feedGeneration
         let destinationID = destination.id
 
+        let cell = feedCell(for: destination)
+
         if !forceRefresh, let cached = feedCache[destination] {
-            feedStates[destination] = cached.isEmpty ? .empty : .loaded(cached)
+            cell.state = cached.isEmpty ? .empty : .loaded(cached)
             return
         }
 
         let cachedRows = feedCache[destination]
-        let staleRows = forceRefresh ? (cachedRows ?? feedState(for: destination).rows) : []
-        feedStates[destination] = forceRefresh && cachedRows != nil
+        let staleRows = forceRefresh ? (cachedRows ?? cell.state.rows) : []
+        cell.state = forceRefresh && cachedRows != nil
             ? .refreshing(staleRows)
             : (staleRows.isEmpty ? .initialLoading : .refreshing(staleRows))
         let apiClient = self.apiClient
@@ -521,33 +535,36 @@ public final class ReaderStore {
                       self.feedGeneration == generation,
                       self.selectedDestination?.id == destinationID,
                       !Task.isCancelled else { return }
+                let targetCell = self.feedCell(for: destination)
                 self.feedCache[destination] = rows
-                self.feedStates[destination] = rows.isEmpty ? .empty : .loaded(rows)
-                self.loadedPages[destination] = 1
+                targetCell.state = rows.isEmpty ? .empty : .loaded(rows)
+                targetCell.loadedPage = 1
                 self.updateHasMorePages(for: destination, resultCount: envelope.results.count)
             } catch is CancellationError {
                 guard let self,
                       self.feedGeneration == generation,
                       self.selectedDestination?.id == destinationID else { return }
+                let targetCell = self.feedCell(for: destination)
                 if let cached = self.feedCache[destination] {
-                    self.feedStates[destination] = cached.isEmpty ? .empty : .loaded(cached)
+                    targetCell.state = cached.isEmpty ? .empty : .loaded(cached)
                 } else {
-                    self.feedStates[destination] = .initialLoading
+                    targetCell.state = .initialLoading
                 }
                 return
             } catch {
                 guard let self,
                       self.feedGeneration == generation,
                       self.selectedDestination?.id == destinationID else { return }
+                let targetCell = self.feedCell(for: destination)
                 if Task.isCancelled {
                     if let cached = self.feedCache[destination] {
-                        self.feedStates[destination] = cached.isEmpty ? .empty : .loaded(cached)
+                        targetCell.state = cached.isEmpty ? .empty : .loaded(cached)
                     } else {
-                        self.feedStates[destination] = .initialLoading
+                        targetCell.state = .initialLoading
                     }
                     return
                 }
-                self.feedStates[destination] = .failed(rows: staleRows, message: String(describing: error))
+                targetCell.state = .failed(rows: staleRows, message: String(describing: error))
             }
         }
         feedTask = task
@@ -595,18 +612,23 @@ public final class ReaderStore {
 
     private func cacheFirstPage(_ envelope: TopicFeedEnvelope, for destination: ReaderDestination) {
         let rows = Array(envelope.results.prefix(Self.pageSize))
+        let cell = feedCell(for: destination)
         feedCache[destination] = rows
-        feedStates[destination] = rows.isEmpty ? .empty : .loaded(rows)
-        loadedPages[destination] = 1
+        cell.state = rows.isEmpty ? .empty : .loaded(rows)
+        cell.loadedPage = 1
         updateHasMorePages(for: destination, resultCount: envelope.results.count)
     }
 
     private func updateHasMorePages(for destination: ReaderDestination, resultCount: Int) {
-        if resultCount == Self.pageSize, loadedPages[destination, default: 0] < Self.maximumPage {
-            destinationsWithMorePages.insert(destination)
-        } else {
-            destinationsWithMorePages.remove(destination)
-        }
+        let cell = feedCell(for: destination)
+        cell.hasMorePages = resultCount == Self.pageSize && cell.loadedPage < Self.maximumPage
+    }
+
+    private func feedCell(for destination: ReaderDestination) -> FeedCell {
+        if let existing = feedCells[destination] { return existing }
+        let cell = FeedCell()
+        feedCells[destination] = cell
+        return cell
     }
 
     private func updateChildDestinations(for parentSlug: String?) {

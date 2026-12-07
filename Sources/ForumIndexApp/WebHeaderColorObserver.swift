@@ -37,6 +37,8 @@ final class WebHeaderColorObserver: NSObject, WKScriptMessageHandler {
             }
             const rgba = Array.from(context.getImageData(0, 0, 1, 1).data);
             if (rgba[3] !== 255) return;
+            observer.disconnect();
+            document.removeEventListener("load", schedule, true);
             const value = rgba.join(",");
             if (value === previous) return;
             previous = value;
@@ -48,7 +50,12 @@ final class WebHeaderColorObserver: NSObject, WKScriptMessageHandler {
             requestAnimationFrame(sample);
         }
         const observer = new MutationObserver(schedule);
-        observer.observe(document.documentElement, { subtree: true, childList: true, attributes: true, characterData: true });
+        observer.observe(document.documentElement, {
+            subtree: true,
+            childList: true,
+            attributes: true,
+            attributeFilter: ["class", "style"]
+        });
         window.addEventListener("resize", schedule);
         document.addEventListener("load", schedule, true);
         const theme = matchMedia("(prefers-color-scheme: dark)");

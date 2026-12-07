@@ -1,6 +1,8 @@
 import Foundation
 #if os(iOS)
 import UIKit
+#elseif os(macOS)
+import SystemConfiguration
 #endif
 
 enum DeviceIdentity {
@@ -10,7 +12,7 @@ enum DeviceIdentity {
 #if os(iOS)
         UIDevice.current.name
 #else
-        Host.current().localizedName ?? "Mac"
+        (SCDynamicStoreCopyComputerName(nil, nil) as String?) ?? "Mac"
 #endif
     }
 

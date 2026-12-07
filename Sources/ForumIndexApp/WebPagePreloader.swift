@@ -7,7 +7,6 @@ import WebKit
 @MainActor
 @Observable
 final class WebPagePreloader: NSObject, WKNavigationDelegate {
-    private static var warmupState = ForumAssetWarmupState()
     @ObservationIgnored private var storedWebView: WKWebView?
     var webView: WKWebView {
         if let storedWebView { return storedWebView }
@@ -26,7 +25,8 @@ final class WebPagePreloader: NSObject, WKNavigationDelegate {
     private var pendingNavigation: WKNavigation?
     private var pendingGeneration = 0
     private var clearNavigationAllowance = WebPageClearNavigationAllowance()
-    var openExternalURL: ((URL) -> Void)?
+    private(set) var openExternalURL: ((URL) -> Void)?
+    @ObservationIgnored private var externalURLOwner: UUID?
 
     var isReady: Bool { loadState.isReady }
     var loadError: String? { loadState.errorMessage }
@@ -80,6 +80,17 @@ final class WebPagePreloader: NSObject, WKNavigationDelegate {
         pendingNavigation = webView.load(URLRequest(url: url))
     }
 
+    func setOpenExternalURL(_ handler: @escaping (URL) -> Void, owner: UUID) {
+        externalURLOwner = owner
+        openExternalURL = handler
+    }
+
+    func clearOpenExternalURL(owner: UUID) {
+        guard externalURLOwner == owner else { return }
+        externalURLOwner = nil
+        openExternalURL = nil
+    }
+
     func retry() {
         guard let url = currentURL else { return }
         requestedURL = nil
@@ -99,15 +110,6 @@ final class WebPagePreloader: NSObject, WKNavigationDelegate {
         resetHeaderColor()
         clearNavigationAllowance.begin()
         webView.loadHTMLString("", baseURL: nil)
-    }
-
-    func warmAsset(for topic: Topic) {
-        guard let url = Self.warmupState.assetURL(forForumID: topic.forum.id, topicURL: topic.presentableURL) else { return }
-        Task {
-            var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 10)
-            request.httpMethod = "GET"
-            _ = try? await URLSession.shared.data(for: request)
-        }
     }
 
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {

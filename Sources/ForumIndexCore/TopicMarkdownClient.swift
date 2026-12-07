@@ -28,11 +28,25 @@ public struct TopicMarkdownClient: Sendable {
         if let seconds = TimeInterval(value), seconds.isFinite, seconds >= 0 {
             return now.addingTimeInterval(seconds)
         }
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.timeZone = TimeZone(secondsFromGMT: 0)
-        formatter.dateFormat = "EEE, dd MMM yyyy HH:mm:ss zzz"
-        return formatter.date(from: value)
+        return HTTPDateParser.shared.parse(value)
+    }
+
+    private final class HTTPDateParser: @unchecked Sendable {
+        static let shared = HTTPDateParser()
+        private let lock = NSLock()
+        private let formatter: DateFormatter
+
+        private init() {
+            let formatter = DateFormatter()
+            formatter.locale = Locale(identifier: "en_US_POSIX")
+            formatter.timeZone = TimeZone(secondsFromGMT: 0)
+            formatter.dateFormat = "EEE, dd MMM yyyy HH:mm:ss zzz"
+            self.formatter = formatter
+        }
+
+        func parse(_ value: String) -> Date? {
+            lock.withLock { formatter.date(from: value) }
+        }
     }
 
     /// Shared across initial loads and pagination, including newly created clients.
